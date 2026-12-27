@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
-<meta name="renne-version" content="202612272309" />
+<meta name="renne-version" content="202612272315" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <link rel="icon" href="data:," />
@@ -1915,17 +1915,19 @@ function saveOverlay(mode,title,textHtml){
  document.getElementById("wxSaveArrow").hidden=(mode!=="guide");
  document.getElementById("wxSaveProgress").classList.toggle("show",mode==="progress");
  document.getElementById("wxSavePct").classList.toggle("show",mode==="progress");
- document.getElementById("wxSaveCopy").hidden=(mode!=="guide");
+ document.getElementById("wxSaveCopy").hidden=!((mode==="guide"||mode==="ready")&&saveCopyUrl);
  document.getElementById("wxSaveShare").hidden=(mode!=="ready");
- document.getElementById("wxSaveDirect").hidden=(mode!=="ready");
+ document.getElementById("wxSaveDirect").hidden=!(mode==="ready"||(mode==="guide"&&saveCopyUrl));
  document.getElementById("wxSaveClose").textContent=(mode==="progress"?"取消保存":"知道了");
  back.classList.add("open");
 }
 function closeSaveOverlay(){var back=document.getElementById("wxSaveBack");if(back)back.classList.remove("open");}
 function showWeChatGuide(absUrl){
- saveCopyUrl=absUrl;
- saveOverlay("guide","微信里保存不了？♡",
-  '点右上角 <span class="wx-dots">···</span> →「在浏览器打开」，<br>就能直接保存到手机文件啦 ♡<br><span style="color:var(--sub);font-size:13px">如果已经开始保存，关掉这个提示就好。</span>');
+ saveCopyUrl=absUrl||saveCopyUrl;
+ var d=document.getElementById("wxSaveDirect");
+ if(saveCopyUrl){d.href=saveCopyUrl;d.removeAttribute("download");d.textContent="直接打开下载链接";}
+ saveOverlay("guide","微信拦住了保存 ♡",
+  '微信里实在存不了的话，这样做：<br>1. 点右上角 <span class="wx-dots">···</span><br>2. 选「在浏览器打开」<br>3. 再点一次「保存到本地」<br><span style="color:var(--sub);font-size:13px">也可以点下面复制下载链接，粘贴到浏览器打开。</span>');
 }
 function triggerBlobSave(blob,filename){
  var objUrl=URL.createObjectURL(blob);
@@ -1935,7 +1937,7 @@ function triggerBlobSave(blob,filename){
 }
 function isIOS(){return /iphone|ipad|ipod/i.test(navigator.userAgent||"")||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);}
 var pendingSave=null;
-function presentBlobSave(blob,filename){
+function presentBlobSave(blob,filename,absUrl){
  /* iOS: async fetch/decrypt loses the tap gesture, so a programmatic
     a[download].click() is ignored / only previews. Keep the finished
     file and let a real tap on the big button call navigator.share,
@@ -1944,10 +1946,15 @@ function presentBlobSave(blob,filename){
  if(pendingSave&&pendingSave.url)URL.revokeObjectURL(pendingSave.url);
  var file=null;
  try{file=new File([blob],filename,{type:"application/zip"});}catch(e){}
- pendingSave={blob:blob,file:file,filename:filename,url:URL.createObjectURL(blob)};
+ pendingSave={blob:blob,file:file,filename:filename,url:URL.createObjectURL(blob),absUrl:absUrl||""};
+ saveCopyUrl=absUrl||"";
  var direct=document.getElementById("wxSaveDirect");
- direct.href=pendingSave.url;direct.download=filename;
- saveOverlay("ready","准备好了 ♡","《"+esc(filename)+"》已经准备好啦。<br>点下面大按钮，在弹出的菜单里选<br><b>「存储到文件」</b>，就能存到手机文件里 ♡");
+ /* In WeChat a blob: link is usually ignored; the real zip URL at
+    least lets WeChat preview/download it. Elsewhere blob keeps the
+    nice filename. */
+ direct.href=(isWeChat()&&absUrl)?absUrl:pendingSave.url;direct.download=filename;
+ direct.textContent=(isWeChat()&&absUrl)?"直接打开下载链接":"直接下载";
+ saveOverlay("ready","准备好了 ♡","《"+esc(filename)+"》已经准备好啦。<br>点下面大按钮，在弹出的菜单里选<br><b>「存储到文件」</b>，就能存到手机文件里 ♡"+(isWeChat()?'<br><span style="color:var(--sub);font-size:13px">如果微信不让存，再点右上角 ··· →「在浏览器打开」，或复制下载链接到浏览器。</span>':""));
 }
 document.getElementById("wxSaveShare").addEventListener("click",function(){
  if(!pendingSave)return;
@@ -1957,8 +1964,14 @@ document.getElementById("wxSaveShare").addEventListener("click",function(){
      closeSaveOverlay();showToast("已保存 ♡ 到手机「文件」里找 "+ps.filename);
    }).catch(function(err){
      if(err&&err.name==="AbortError")return; /* user closed sheet, keep overlay */
+     if(isWeChat()&&ps.absUrl){showWeChatGuide(ps.absUrl);return;}
      document.getElementById("wxSaveDirect").click();
    });
+ }else if(isWeChat()&&ps.absUrl){
+   /* WeChat webview has no file-share sheet, so direct save is
+      impossible here: show the clear guide with direct-link and
+      copy-link options instead of silently navigating away. */
+   showWeChatGuide(ps.absUrl);
  }else{
    document.getElementById("wxSaveDirect").click();
  }
@@ -1992,8 +2005,7 @@ function savePackLocally(url,name){
  }).then(function(blob){
    saveAbort=null;
    if(bar)bar.style.width="100%";if(pct)pct.textContent="100%";
-   if(isWeChat()){showWeChatGuide(absUrl);}
-   else{presentBlobSave(blob,filename);}
+   presentBlobSave(blob,filename,absUrl);
  }).catch(function(err){
    saveAbort=null;
    if(err&&err.name==="AbortError"){closeSaveOverlay();showToast("已取消保存");return;}
