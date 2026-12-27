@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
-<meta name="renne-version" content="202612271900" />
+<meta name="renne-version" content="202612271920" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <link rel="icon" href="data:," />
@@ -911,7 +911,7 @@ body{background:radial-gradient(circle at 12% 0,#ffe3ef 0 180px,transparent 181p
   </footer>
 </div>
 
-<section class="page" data-page="adminzips" id="adminZipsPage"><div class="sec"><h2>🗂 压缩包管理（管理员）</h2><p style="color:var(--sub);line-height:1.7">分类查看所有素材压缩包，可改名称/分类/张数/价格/ZIP文件名/大小/状态，点保存存到这台设备。静态站限制：保存只在本机浏览器，不会自动同步给客户；正式上架请点「导出压缩包数据」复制发给满满同步。客户看不到这个页面。</p><div style="display:flex;flex-wrap:wrap;gap:9px;margin:12px 0"><button class="btn primary" id="saveZips" type="button">保存全部</button><button class="btn" id="exportZips" type="button">导出压缩包数据</button><a class="btn" href="#/shop">返回素材商店</a></div><div id="zipList"></div></div></section>
+<section class="page" data-page="adminzips" id="adminZipsPage"><div class="sec"><h2>🗂 压缩包管理（管理员）</h2><p style="color:var(--sub);line-height:1.7">分类查看所有素材压缩包，可改名称/分类/张数/价格/ZIP文件名/大小/状态，点保存存到这台设备。静态站限制：保存只在本机浏览器，不会自动同步给客户；正式上架请点「导出压缩包数据」复制发给满满同步。客户看不到这个页面。每个压缩包都能点「直接保存到本地」存到手机文件；付费包是加密存放的，第一次先在下面粘贴满满给你的专属密钥（只存这台手机），之后点按钮就能直接保存，客户就算拿到加密文件也打不开。</p><div style="display:flex;flex-wrap:wrap;gap:9px;margin:12px 0"><input id="adminKeyInput" type="password" placeholder="粘贴专属密钥（第一次用）" style="flex:1;min-width:200px;padding:10px 14px;border:2px solid var(--ink);border-radius:999px;font-family:inherit"><button class="btn" id="saveAdminKey" type="button">保存密钥到这台手机</button><span id="adminKeyState" style="font-size:13px;color:var(--sub);line-height:2.6"></span></div><div style="display:flex;flex-wrap:wrap;gap:9px;margin:12px 0"><button class="btn primary" id="saveZips" type="button">保存全部</button><button class="btn" id="exportZips" type="button">导出压缩包数据</button><a class="btn" href="#/shop">返回素材商店</a></div><div id="zipList"></div></div></section>
 <nav class="bottom-nav" aria-label="主导航"><a data-route="works" href="#/works">🎬 成片</a><a data-route="price" href="#/price">💰 价格</a><a data-route="custom" href="#/custom">♡ 定制</a><a data-route="shop" href="#/shop">🛍 素材包</a></nav>
 <div class="modal-back" id="modalBack" role="dialog" aria-modal="true" aria-label="作品详情">
   <div class="modal" id="modal"></div>
@@ -1690,15 +1690,17 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-cons
 
 var PACK_CATEGORIES=["少女可爱风","Y2K复古风","甜美梦幻风","手账贴纸风","蝴蝶结素材","爱心星星素材","文字装饰素材","节日主题素材","其他创意素材"];
 var DEFAULT_PACKS=[
- {id:"sue-100",name:"阿Sue角色素材包100张版 · 9.99元",category:"少女可爱风",tags:["阿Sue","千禧Y2K","角色素材"],count:"100张",type:"premium",price:"9.99元",cover:"assets/pack-sue100-cover.jpg",previews:["assets/pack-sue100-overview1.jpg","assets/pack-sue100-overview2.jpg"],zipUrl:"",intro:"阿Sue千禧风角色素材100张。分类明细：发型发色20张、装扮全身20张、大头照表情15张、动作姿势15张、服装单品10张、朋友角色10张、道具小物10张。预览为全部素材总览拼图（带水印，点开可放大看），付款确认后由Renne人工发送ZIP压缩包。",zipName:"阿Sue角色素材包100张版_9.99元.zip（不公开·管理员取包）",zipSize:"4.4MB",zipStatus:"已备好·人工发送",sort:1},
- {id:"sue-all",name:"阿Sue角色素材包全部339张版 · 14.99元",category:"少女可爱风",tags:["阿Sue","千禧Y2K","全套339张"],count:"339张",type:"premium",price:"14.99元",cover:"assets/pack-sueall-cover.jpg",previews:["assets/pack-sueall-overview1.jpg","assets/pack-sueall-overview2.jpg"],zipUrl:"",intro:"阿Sue角色素材全部339张（基础包39+进阶包100+扩展包200）。分类明细：发型发色49张、装扮/角色全身68张、大头照表情41张、动作姿势39张、服装单品/道具46张、朋友角色26张、全景场景40张、游戏页面30张。预览为全部素材总览拼图（带水印，点开可放大看），付款确认后由Renne人工发送ZIP压缩包。",zipName:"阿Sue角色素材包全部339张版_14.99元.zip（不公开·管理员取包）",zipSize:"42MB",zipStatus:"已备好·人工发送",sort:2},
+ {id:"sue-100",name:"阿Sue角色素材包100张版 · 9.99元",category:"少女可爱风",tags:["阿Sue","千禧Y2K","角色素材"],count:"100张",type:"premium",price:"9.99元",cover:"assets/pack-sue100-cover.jpg",previews:["assets/pack-sue100-overview1.jpg","assets/pack-sue100-overview2.jpg"],zipUrl:"",intro:"阿Sue千禧风角色素材100张。分类明细：发型发色20张、装扮全身20张、大头照表情15张、动作姿势15张、服装单品10张、朋友角色10张、道具小物10张。预览为全部素材总览拼图（带水印，点开可放大看），付款确认后由Renne人工发送ZIP压缩包。",zipName:"阿Sue角色素材包100张版_9.99元.zip（不公开·管理员取包）",zipSize:"4.4MB",zipStatus:"已备好·人工发送",adminParts:["admin-dl/sue-100.enc.1"],sort:1},
+ {id:"sue-all",name:"阿Sue角色素材包全部339张版 · 14.99元",category:"少女可爱风",tags:["阿Sue","千禧Y2K","全套339张"],count:"339张",type:"premium",price:"14.99元",cover:"assets/pack-sueall-cover.jpg",previews:["assets/pack-sueall-overview1.jpg","assets/pack-sueall-overview2.jpg"],zipUrl:"",intro:"阿Sue角色素材全部339张（基础包39+进阶包100+扩展包200）。分类明细：发型发色49张、装扮/角色全身68张、大头照表情41张、动作姿势39张、服装单品/道具46张、朋友角色26张、全景场景40张、游戏页面30张。预览为全部素材总览拼图（带水印，点开可放大看），付款确认后由Renne人工发送ZIP压缩包。",zipName:"阿Sue角色素材包全部339张版_14.99元.zip（不公开·管理员取包）",zipSize:"42MB",zipStatus:"已备好·人工发送",adminParts:["admin-dl/sue-all.enc.1", "admin-dl/sue-all.enc.2", "admin-dl/sue-all.enc.3"],sort:2},
  {id:"barbie-free",name:"芭比角色素材包106张 · 免费",category:"少女可爱风",tags:["芭比","粉色","PNG透明素材"],count:"106张PNG",type:"free",price:"免费",cover:"assets/pack-barbie-cover.jpg",previews:["assets/pack-barbie-overview1.jpg","assets/pack-barbie-overview2.jpg"],zipUrl:"",zipParts:[{label:"⬇ 下载第1包（53张 · 约20MB）",url:"downloads/barbie-pack-1.zip",name:"barbie-pack-1.zip（芭比角色素材包第1包·53张·免费）",size:"20MB"},{label:"⬇ 下载第2包（53张 · 约12MB）",url:"downloads/barbie-pack-2.zip",name:"barbie-pack-2.zip（芭比角色素材包第2包·53张·免费）",size:"12MB"}],intro:"芭比粉色角色/小物PNG透明素材106张，免费下载，分2包：第1包53张（约20MB）、第2包53张（约12MB），两包都要下载才是全部106张。预览为全部106张总览拼图（带水印，点开可放大）。",zipName:"barbie-pack-1.zip（第1包·53张·免费）＋barbie-pack-2.zip（第2包·53张·免费）",zipSize:"20MB＋12MB",zipStatus:"已上架·可直接下载",sort:3},
  {id:"tutu-free",name:"大耳朵图图角色素材包40张+音乐 · 免费",category:"少女可爱风",tags:["大耳朵图图","卡通角色","含音乐"],count:"40张图片+1首音乐",type:"free",price:"免费",cover:"assets/pack-tutu-cover.jpg",previews:["assets/pack-tutu-overview1.jpg"],zipUrl:"downloads/tutu-pack.zip",intro:"大耳朵图图角色图片素材40张+音乐1首，免费下载ZIP（约13MB）。预览为全部40张总览拼图（带水印，点开可放大）。",zipName:"tutu-pack.zip（大耳朵图图角色素材包40张+音乐·免费）",zipSize:"13MB",zipStatus:"已上架·可直接下载",sort:4},
  {id:"y2k-free",name:"Y2K千禧贴纸素材包241张 · 免费",category:"Y2K复古风",tags:["千禧Y2K","贴纸","PNG透明素材"],count:"241张PNG",type:"free",price:"免费",cover:"assets/pack-y2k-cover.jpg",previews:["assets/pack-y2k-overview1.jpg","assets/pack-y2k-overview2.jpg"],zipUrl:"downloads/y2k-sticker-pack.zip",intro:"千禧Y2K贴纸PNG透明素材241张，免费保存到本地。分类明细：角色79张、爱心27张、文字38张、音符11张、花朵植物23张、表情15张、小物装饰48张。预览为全部241张总览拼图（带水印，点开可放大）。",zipName:"y2k-sticker-pack.zip（Y2K千禧贴纸素材包241张·免费）",zipSize:"9.3MB",zipStatus:"已备好·待确认上架",sort:5},
- {id:"bling-441",name:"千禧粉复古窗口·亮晶晶素材大包441张 · 14.99元",category:"Y2K复古风",tags:["千禧粉","复古窗口","亮晶晶"],count:"441张PNG",type:"premium",price:"14.99元",cover:"assets/pack-bling-cover.jpg",previews:["assets/pack-bling-overview1.jpg","assets/pack-bling-overview2.jpg"],zipUrl:"",intro:"千禧粉复古窗口·亮晶晶素材441张。分类明细：复古窗口82张、亮晶晶小物52张、像素贴纸43张、UI小元素23张、角色79张、爱心27张、文字38张、音符11张、花朵植物23张、表情15张、小物装饰48张。预览为全部素材总览拼图（带水印，点开可放大看），付款确认后由Renne人工发送ZIP压缩包。",zipName:"千禧粉复古窗口·亮晶晶素材大包_441张_14.99元.zip（不公开·管理员取包）",zipSize:"18MB",zipStatus:"已备好·人工发送",sort:6},
- {id:"dream-248",name:"梦核2000·千禧梦境素材包248张 · 14.99元",category:"Y2K复古风",tags:["梦核2000","千禧梦境","Frutiger Aero"],count:"248张PNG",type:"premium",price:"14.99元",cover:"assets/pack-dream-cover.jpg",previews:["assets/pack-dream-overview1.jpg","assets/pack-dream-overview2.jpg"],zipUrl:"",intro:"梦核2000·千禧梦境素材248张。分类明细：梦核玩具61张、千禧UI蓝天63张、Frutiger Aero 56张、梦核怪诞68张。预览为全部素材总览拼图（带水印，点开可放大看），付款确认后由Renne人工发送ZIP压缩包。",zipName:"梦核2000千禧梦境素材包_248张_14.99元.zip（不公开·管理员取包）",zipSize:"14MB",zipStatus:"已备好·人工发送",sort:7}
+ {id:"bling-441",name:"千禧粉复古窗口·亮晶晶素材大包441张 · 14.99元",category:"Y2K复古风",tags:["千禧粉","复古窗口","亮晶晶"],count:"441张PNG",type:"premium",price:"14.99元",cover:"assets/pack-bling-cover.jpg",previews:["assets/pack-bling-overview1.jpg","assets/pack-bling-overview2.jpg"],zipUrl:"",intro:"千禧粉复古窗口·亮晶晶素材441张。分类明细：复古窗口82张、亮晶晶小物52张、像素贴纸43张、UI小元素23张、角色79张、爱心27张、文字38张、音符11张、花朵植物23张、表情15张、小物装饰48张。预览为全部素材总览拼图（带水印，点开可放大看），付款确认后由Renne人工发送ZIP压缩包。",zipName:"千禧粉复古窗口·亮晶晶素材大包_441张_14.99元.zip（不公开·管理员取包）",zipSize:"18MB",zipStatus:"已备好·人工发送",adminParts:["admin-dl/bling-441.enc.1"],sort:6},
+ {id:"dream-248",name:"梦核2000·千禧梦境素材包248张 · 14.99元",category:"Y2K复古风",tags:["梦核2000","千禧梦境","Frutiger Aero"],count:"248张PNG",type:"premium",price:"14.99元",cover:"assets/pack-dream-cover.jpg",previews:["assets/pack-dream-overview1.jpg","assets/pack-dream-overview2.jpg"],zipUrl:"",intro:"梦核2000·千禧梦境素材248张。分类明细：梦核玩具61张、千禧UI蓝天63张、Frutiger Aero 56张、梦核怪诞68张。预览为全部素材总览拼图（带水印，点开可放大看），付款确认后由Renne人工发送ZIP压缩包。",zipName:"梦核2000千禧梦境素材包_248张_14.99元.zip（不公开·管理员取包）",zipSize:"14MB",zipStatus:"已备好·人工发送",adminParts:["admin-dl/dream-248.enc.1"],sort:7},
+ {id:"qoo-free",name:"酷儿Qoo素材包免费分享版50张 · 免费",category:"卡通角色",tags:["酷儿Qoo","蓝橙果汁","PNG透明素材"],count:"50张PNG",type:"free",price:"免费",cover:"assets/pack-qoo-free-cover.jpg",previews:["assets/pack-qoo-free-overview1.jpg"],zipUrl:"downloads/qoo-free-50.zip",intro:"酷儿Qoo素材免费分享版50张，每张都不一样。分类明细：表情大头7张、全身动作7张、喝果汁6张、装扮6张、日常场景6张、小伙伴互动6张、橙子小物6张、运动游戏6张。预览为全部50张总览拼图（带水印，点开可放大）。",zipName:"qoo-free-50.zip（酷儿Qoo素材包免费分享版50张·免费）",zipSize:"6.0MB",zipStatus:"已上架·可直接下载",sort:8},
+ {id:"qoo-200",name:"酷儿Qoo素材包付费版200张 · 9.99元",category:"卡通角色",tags:["酷儿Qoo","蓝橙果汁","PNG透明素材"],count:"200张PNG",type:"premium",price:"9.99元",cover:"assets/pack-qoo-paid-cover.jpg",previews:["assets/pack-qoo-paid-overview1.jpg","assets/pack-qoo-paid-overview2.jpg"],zipUrl:"",intro:"酷儿Qoo素材付费版200张，每张都不一样。分类明细：表情大头24张、全身动作27张、喝果汁27张、装扮26张、日常场景19张、小伙伴互动26张、橙子小物25张、运动游戏26张。预览为全部200张总览拼图（带水印，点开可放大看），付款确认后由Renne人工发送ZIP压缩包。",zipName:"酷儿Qoo素材包_付费版200张_9.99元.zip（不公开·管理员取包）",zipSize:"26MB",zipStatus:"已备好·人工发送",adminParts:["admin-dl/qoo-200.enc.1", "admin-dl/qoo-200.enc.2"],sort:9}
 ];
-var PACK_KEY="renne-packs-v9-price699";
+var PACK_KEY="renne-packs-v10-qoo-admin";
 function loadPacks(){try{var raw=localStorage.getItem(PACK_KEY);if(raw){var a=JSON.parse(raw);if(Array.isArray(a))return a;}}catch(e){}return JSON.parse(JSON.stringify(DEFAULT_PACKS));}
 var PACKS=loadPacks(); var packFilter="全部";
 function savePacks(){try{localStorage.setItem(PACK_KEY,JSON.stringify(PACKS));}catch(e){}}
@@ -1837,7 +1839,7 @@ function renderPackDetail(id){
   '<h3>素材预览（全部总览 · 点开可放大）</h3><div class="preview-grid">'+previews.map(function(src){return '<img data-lightbox="'+esc(src)+'" src="'+esc(src)+'" alt="素材总览预览（带水印）" loading="lazy">'}).join("")+'</div>'+
  (p.type!=="free"?'<p style="color:var(--sub);font-size:13px;line-height:1.7">付费素材为带水印总览预览；购买并付款确认后，Renne 会人工发送下载链接。</p>':'')+
  (p.type==="free"&&packZipParts(p).length>1
-   ? '<p style="text-align:center;color:var(--sub);font-size:13px;margin:18px 0 0">这个素材包分'+packZipParts(p).length+'包，两个都要保存才是全部哦 ♡</p>'+packZipParts(p).map(function(part){return '<button class="big-cta" type="button" data-save-url="'+esc(part.url)+'" data-save-name="'+esc(part.name||"")+'">'+esc(saveLabel(part))+'</button>';}).join("")
+   ? '<p style="text-align:center;color:var(--sub);font-size:13px;margin:18px 0 0">这个素材包分'+packZipParts(p).length+'包，两个都要保存才是全部哦 ♡</p>'+packZipParts(p).map(function(part){return '<button class="big-cta" type="button" data-save-url="'+esc(part.url)+'" data-save-name="'+esc(part.name||"")+'">'+esc(saveLabel(part).replace('保存到本地','直接保存到本地'))+'</button>';}).join("")
    : '<button class="big-cta" id="packDetailAction" type="button">'+(p.type==="free"?"⬇ 保存到本地":"购买这个素材包 ♡")+'</button>');
  var detailBtn=document.getElementById("packDetailAction");if(detailBtn)detailBtn.addEventListener("click",function(){packAction(p,this);});
 }
@@ -1901,13 +1903,54 @@ function zipCard(p){return '<div class="zip-card" data-zip-id="'+esc(p.id)+'"><b
 +'<div><label>状态</label><input data-zf="zipStatus" value="'+esc(p.zipStatus||"已备好")+'"></div>'
 +'<div><label>ZIP文件名</label><input data-zf="zipName" value="'+esc(p.zipName||"")+'"></div>'
 +'<div><label>ZIP大小</label><input data-zf="zipSize" value="'+esc(p.zipSize||"")+'"></div>'
-+'</div><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">'+(p.type==="free"&&packZipParts(p).length?packZipParts(p).map(function(part){return '<button class="btn primary" type="button" data-save-url="'+esc(part.url)+'" data-save-name="'+esc(part.name||"")+'">'+esc(saveLabel(part))+'</button>';}).join(""):'<button class="btn primary" type="button" data-zip-get="'+esc(p.id)+'">🔐 管理员取包（复制取包信息）</button><span style="font-size:12px;color:var(--sub);line-height:2">付费包不放公开链接，防客户白嫖；点按钮复制后发满满取ZIP发送</span>')+'</div></div>';}
++'</div><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">'+(p.type==="free"&&packZipParts(p).length?packZipParts(p).map(function(part){return '<button class="btn primary" type="button" data-save-url="'+esc(part.url)+'" data-save-name="'+esc(part.name||"")+'">'+esc(saveLabel(part).replace('保存到本地','直接保存到本地'))+'</button>';}).join(""):(p.adminParts&&p.adminParts.length?'<button class="btn primary" type="button" data-admin-dl="'+esc(p.id)+'">⬇ 直接保存到本地</button><span style="font-size:12px;color:var(--sub);line-height:2">加密存放，只有输入专属密钥的管理员能保存打开</span>':'<button class="btn primary" type="button" data-zip-get="'+esc(p.id)+'">🔐 管理员取包（复制取包信息）</button>'))+'</div></div>';}
 function renderZips(){var box=document.getElementById("zipList");if(!box)return;var free=sortedPacks().filter(function(p){return p.type==="free"}),prem=sortedPacks().filter(function(p){return p.type!=="free"});
 box.innerHTML='<div class="zip-sec"><h3>🎁 免费区（'+free.length+'个）</h3>'+(free.map(zipCard).join("")||'<div class="empty-box">暂无免费压缩包</div>')+'</div><div class="zip-sec"><h3>💎 付费区（'+prem.length+'个）</h3>'+(prem.map(zipCard).join("")||'<div class="empty-box">暂无付费压缩包</div>')+'</div>';}
 function collectZips(){document.querySelectorAll("[data-zip-id]").forEach(function(card){var p=PACKS.filter(function(x){return x.id===card.dataset.zipId})[0];if(!p)return;card.querySelectorAll("[data-zf]").forEach(function(inp){p[inp.dataset.zf]=inp.value.trim();});});}
 document.addEventListener("click",function(e){var b=e.target.closest("[data-zip-get]");if(!b)return;var p=PACKS.filter(function(x){return x.id===b.dataset.zipGet})[0];if(p)copyText("满满，我要取付费压缩包：《"+p.name+"》，文件 "+(p.zipName||"")+"（"+(p.zipSize||"")+"），请发我ZIP，我发给已付款客户。",b,"取包信息已复制 ♡ 发给满满就能拿到ZIP");});
 var sz=document.getElementById("saveZips");if(sz)sz.addEventListener("click",function(){collectZips();savePacks();renderPacks();renderZips();showToast("压缩包已保存到这台设备 ♡");});
 var ez=document.getElementById("exportZips");if(ez)ez.addEventListener("click",function(){collectZips();savePacks();copyText(JSON.stringify(PACKS,null,2),ez,"压缩包数据已复制 ♡ 发给满满同步正式版");});
+
+function adminKeyB64(){try{return localStorage.getItem("renne-admin-key")||"";}catch(e){return "";}}
+function refreshAdminKeyState(){var el=document.getElementById("adminKeyState");if(el)el.textContent=adminKeyB64()?"✅ 密钥已保存在这台手机":"还没保存密钥，付费包暂时不能直接保存";}
+var sak=document.getElementById("saveAdminKey");
+if(sak)sak.addEventListener("click",function(){var v=document.getElementById("adminKeyInput").value.trim();if(!v){showToast("先粘贴密钥哦");return;}try{localStorage.setItem("renne-admin-key",v);}catch(e){}document.getElementById("adminKeyInput").value="";refreshAdminKeyState();showToast("密钥已保存到这台手机 ♡ 以后点按钮就能直接保存");});
+refreshAdminKeyState();
+function b64urlToBytes(t){t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";var bin=atob(t),a=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a;}
+document.addEventListener("click",function(e){
+ var b=e.target.closest("[data-admin-dl]");if(!b)return;
+ var p=PACKS.filter(function(x){return x.id===b.dataset.adminDl})[0];if(!p||!p.adminParts)return;
+ var keyText=adminKeyB64();
+ if(!keyText){showToast("先在页面上方粘贴专属密钥保存一次哦");var inp=document.getElementById("adminKeyInput");if(inp){inp.scrollIntoView({behavior:"smooth"});inp.focus();}return;}
+ var filename=saveFileName("",p.zipName)||"素材包.zip";
+ var bar=document.getElementById("wxSaveBar"),pct=document.getElementById("wxSavePct");
+ saveOverlay("progress","正在保存到本地 ♡","正在把《"+esc(filename)+"》存到你的手机里，<br>不要关这个页面哦 ♡");
+ var chunks=[],done=0;
+ function fetchPart(i){
+   if(i>=p.adminParts.length)return Promise.resolve();
+   var url;try{url=new URL(p.adminParts[i],location.href).href;}catch(err){url=p.adminParts[i];}
+   return fetch(url).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.arrayBuffer();}).then(function(buf){
+     chunks.push(new Uint8Array(buf));done++;
+     var pc=Math.round(done/p.adminParts.length*80);
+     if(bar)bar.style.width=pc+"%";if(pct)pct.textContent=pc+"%";
+     return fetchPart(i+1);
+   });
+ }
+ fetchPart(0).then(function(){
+   var total=chunks.reduce(function(a,c){return a+c.length;},0),all=new Uint8Array(total),off=0;
+   chunks.forEach(function(c){all.set(c,off);off+=c.length;});
+   return crypto.subtle.importKey("raw",b64urlToBytes(keyText),{name:"AES-GCM"},false,["decrypt"]).then(function(key){
+     return crypto.subtle.decrypt({name:"AES-GCM",iv:all.slice(0,12)},key,all.slice(12));
+   });
+ }).then(function(plain){
+   if(bar)bar.style.width="100%";if(pct)pct.textContent="100%";
+   triggerBlobSave(new Blob([plain],{type:"application/zip"}),filename);
+   closeSaveOverlay();showToast("已保存到本地 ♡ 到手机「文件 / 下载」里找 "+filename);
+ }).catch(function(err){
+   closeSaveOverlay();
+   showToast("保存失败：密钥不对或网络不稳，检查一下密钥再试");
+ });
+});
 /* router */
 function route(){
  var h=location.hash||"#/works";
