@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
-<meta name="renne-version" content="202612272258" />
+<meta name="renne-version" content="202612272259" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <link rel="icon" href="data:," />
@@ -559,7 +559,15 @@ button:active,a:active,.card:active,.entry-card:active{transform:scale(.96)}
 .wechat-pill img{width:26px;height:26px;object-fit:contain}
 .wechat-pill .wx-id{color:var(--pink);letter-spacing:.5px}
 .wechat-pill .wx-copy{font-size:12px;background:var(--pink-soft);border:1.5px solid var(--ink);border-radius:999px;padding:2px 9px}
-@media(max-width:760px){.wechat-pill{font-size:14px;padding:8px 13px 8px 8px}}
+@media(max-width:760px){.wechat-pill{font-size:14px;padding:8px 13px 8px 8px}} .banner-art .wechat-pill{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) rotate(-2deg);z-index:6;margin:0;white-space:nowrap;gap:5px;padding:7px 10px;font-size:13px}
+.banner-art .wechat-pill:hover{transform:translate(-50%,-54%) rotate(-1deg)}
+.banner-art .wechat-pill:active{transform:translate(-50%,-50%) scale(.96)}
+.banner-art .wechat-pill img{width:20px;height:20px}
+.banner-art .wechat-pill .wx-copy{font-size:11px;padding:1px 7px}
+@media(max-width:760px){.banner-art .wechat-pill{top:42%;flex-wrap:wrap;justify-content:center;width:92%;white-space:normal;text-align:center;gap:2px 4px;padding:6px 4px;font-size:11px;line-height:1.25;border-width:2px;box-shadow:2px 2px 0 var(--ink)}
+.banner-art .wechat-pill img{width:15px;height:15px}
+.banner-art .wechat-pill .wx-copy{font-size:10px;padding:0 6px}}
+
 </style>
 <script>
 (function(){try{var cur=document.querySelector('meta[name="renne-version"]').content;
@@ -776,10 +784,9 @@ body{background:radial-gradient(circle at 12% 0,#ffe3ef 0 180px,transparent 181p
         <a class="primary" href="#/works">成片选购</a><a href="#/custom">专属定制 ♡</a><a href="#/shop">PNG素材小商店</a><a href="#/price">价格表</a>
         <a href="downloads/ae-convert.html" target="_blank" rel="noopener">AE 转版本</a>
       </div>
-      <button class="wechat-pill" id="wechatCopy" type="button" aria-label="复制微信号 Linuu831"><img src="assets/stickers/double-heart.png" alt="">微信 <span class="wx-id">Linuu831</span><span class="wx-copy">点我复制 ♡</span><img src="assets/stickers/pink-flower.png" alt=""></button>
-      <br><span class="count-ribbon">★ 共 21 条 · 点任意缩略图看预览</span>
+      <span class="count-ribbon">★ 共 21 条 · 点任意缩略图看预览</span>
     </div>
-    <div class="banner-art" aria-hidden="true"><img class="sticker st-plaid" src="assets/stickers/plaid-heart.png" alt=""><img class="sticker st-polka" src="assets/stickers/polka-heart.png" alt=""><img class="sticker st-flower" src="assets/stickers/pink-flower.png" alt=""><img class="sticker st-note" src="assets/stickers/pink-note.png" alt=""><img class="sticker st-cat" src="assets/stickers/cat.png" alt=""></div>
+    <div class="banner-art"><img class="sticker st-plaid" src="assets/stickers/plaid-heart.png" alt=""><img class="sticker st-polka" src="assets/stickers/polka-heart.png" alt=""><img class="sticker st-flower" src="assets/stickers/pink-flower.png" alt=""><img class="sticker st-note" src="assets/stickers/pink-note.png" alt=""><img class="sticker st-cat" src="assets/stickers/cat.png" alt=""><button class="wechat-pill" id="wechatCopy" type="button" aria-label="复制微信号 Linuu831"><img src="assets/stickers/double-heart.png" alt="">微信 <span class="wx-id">Linuu831</span><span class="wx-copy">点我复制 ♡</span><img src="assets/stickers/pink-flower.png" alt=""></button></div>
   </section>
 
   <nav class="entry-row page" data-page="works" aria-label="快捷入口">
