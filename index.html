@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
-<meta name="renne-version" content="202612271945" />
+<meta name="renne-version" content="202612271950" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <link rel="icon" href="data:," />
@@ -961,6 +961,8 @@ body{background:radial-gradient(circle at 12% 0,#ffe3ef 0 180px,transparent 181p
     <div class="wx-save-progress" id="wxSaveProgress"><i id="wxSaveBar"></i></div>
     <div class="wx-save-pct" id="wxSavePct">0%</div>
     <div class="wx-save-actions">
+      <button class="btn primary" id="wxSaveShare" type="button" hidden style="width:100%;padding:16px;font-size:18px">⬇ 保存到「文件」</button>
+      <a class="btn" id="wxSaveDirect" href="#" download hidden style="width:100%;text-align:center;box-sizing:border-box">直接下载</a>
       <button class="btn primary" id="wxSaveCopy" type="button" hidden>复制下载链接</button>
       <button class="btn" id="wxSaveClose" type="button">取消</button>
     </div>
@@ -1760,6 +1762,8 @@ function saveOverlay(mode,title,textHtml){
  document.getElementById("wxSaveProgress").classList.toggle("show",mode==="progress");
  document.getElementById("wxSavePct").classList.toggle("show",mode==="progress");
  document.getElementById("wxSaveCopy").hidden=(mode!=="guide");
+ document.getElementById("wxSaveShare").hidden=(mode!=="ready");
+ document.getElementById("wxSaveDirect").hidden=(mode!=="ready");
  document.getElementById("wxSaveClose").textContent=(mode==="progress"?"取消保存":"知道了");
  back.classList.add("open");
 }
@@ -1775,6 +1779,40 @@ function triggerBlobSave(blob,filename){
  document.body.appendChild(a);a.click();a.remove();
  setTimeout(function(){URL.revokeObjectURL(objUrl);},60000);
 }
+function isIOS(){return /iphone|ipad|ipod/i.test(navigator.userAgent||"")||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);}
+var pendingSave=null;
+function presentBlobSave(blob,filename){
+ /* iOS: async fetch/decrypt loses the tap gesture, so a programmatic
+    a[download].click() is ignored / only previews. Keep the finished
+    file and let a real tap on the big button call navigator.share,
+    whose sheet has 存储到文件. Non-iOS keeps one-tap auto save. */
+ if(!isIOS()&&!isWeChat()){triggerBlobSave(blob,filename);closeSaveOverlay();showToast("已保存到本地 ♡ 到手机「文件 / 下载」里找 "+filename);return;}
+ if(pendingSave&&pendingSave.url)URL.revokeObjectURL(pendingSave.url);
+ var file=null;
+ try{file=new File([blob],filename,{type:"application/zip"});}catch(e){}
+ pendingSave={blob:blob,file:file,filename:filename,url:URL.createObjectURL(blob)};
+ var direct=document.getElementById("wxSaveDirect");
+ direct.href=pendingSave.url;direct.download=filename;
+ saveOverlay("ready","准备好了 ♡","《"+esc(filename)+"》已经准备好啦。<br>点下面大按钮，在弹出的菜单里选<br><b>「存储到文件」</b>，就能存到手机文件里 ♡");
+}
+document.getElementById("wxSaveShare").addEventListener("click",function(){
+ if(!pendingSave)return;
+ var ps=pendingSave;
+ if(ps.file&&navigator.share&&(!navigator.canShare||navigator.canShare({files:[ps.file]}))){
+   navigator.share({files:[ps.file],title:ps.filename}).then(function(){
+     closeSaveOverlay();showToast("已保存 ♡ 到手机「文件」里找 "+ps.filename);
+   }).catch(function(err){
+     if(err&&err.name==="AbortError")return; /* user closed sheet, keep overlay */
+     document.getElementById("wxSaveDirect").click();
+   });
+ }else{
+   document.getElementById("wxSaveDirect").click();
+ }
+});
+document.getElementById("wxSaveDirect").addEventListener("click",function(){
+ showToast("正在下载 ♡ 如果弹出预览，点分享按钮选「存储到文件」");
+ setTimeout(closeSaveOverlay,800);
+});
 function savePackLocally(url,name){
  var filename=saveFileName(url,name);
  var absUrl;try{absUrl=new URL(url,location.href).href;}catch(e){absUrl=url;}
@@ -1800,9 +1838,8 @@ function savePackLocally(url,name){
  }).then(function(blob){
    saveAbort=null;
    if(bar)bar.style.width="100%";if(pct)pct.textContent="100%";
-   triggerBlobSave(blob,filename);
    if(isWeChat()){showWeChatGuide(absUrl);}
-   else{closeSaveOverlay();showToast("已保存到本地 ♡ 到手机「文件 / 下载」里找 "+filename);}
+   else{presentBlobSave(blob,filename);}
  }).catch(function(err){
    saveAbort=null;
    if(err&&err.name==="AbortError"){closeSaveOverlay();showToast("已取消保存");return;}
@@ -1951,8 +1988,7 @@ document.addEventListener("click",function(e){
    });
  }).then(function(plain){
    if(bar)bar.style.width="100%";if(pct)pct.textContent="100%";
-   triggerBlobSave(new Blob([plain],{type:"application/zip"}),filename);
-   closeSaveOverlay();showToast("已保存到本地 ♡ 到手机「文件 / 下载」里找 "+filename);
+   presentBlobSave(new Blob([plain],{type:"application/zip"}),filename);
  }).catch(function(err){
    closeSaveOverlay();
    showToast("保存失败：网络不稳，换个网络再试一次");
