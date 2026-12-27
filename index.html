@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
-<meta name="renne-version" content="202612280054" />
+<meta name="renne-version" content="202612280059" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <link rel="icon" href="data:," />
@@ -510,6 +510,26 @@ body{padding-bottom:0}
 .shop-entry .go{display:block;margin:14px auto 0;width:fit-content;background:var(--pink);color:#fff;border:2px solid var(--ink);border-radius:999px;padding:8px 18px;font-weight:900;box-shadow:2px 2px 0 var(--ink)}
 .shop-entry.free .go{background:var(--mint)}
 .shop-switch{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.shop-search{margin-top:18px;max-width:100%;box-sizing:border-box}
+.shop-search-bar{display:flex;align-items:center;gap:8px;max-width:100%;box-sizing:border-box;background:linear-gradient(135deg,#fff,var(--pink-pale));border:2.5px solid var(--ink);border-radius:999px;box-shadow:var(--shadow-sm);padding:6px 8px 6px 16px}
+.shop-search-bar:focus-within{outline:3px solid var(--pink-mid);outline-offset:2px}
+.shop-search-ico{flex:none;font-size:19px;line-height:1}
+.shop-search-bar input{flex:1;min-width:0;width:100%;border:0;outline:0;background:transparent;font:inherit;font-size:16px;font-weight:700;color:var(--ink);padding:8px 0}
+.shop-search-bar input::placeholder{color:#c98aa8;font-weight:700}
+.shop-search-bar input::-webkit-search-cancel-button{display:none}
+.shop-search-clear{flex:none;width:34px;height:34px;border:2px solid var(--ink);border-radius:50%;background:var(--pink);color:#fff;font-size:18px;font-weight:900;line-height:1;cursor:pointer;font-family:inherit;box-shadow:2px 2px 0 var(--ink);padding:0}
+.shop-search-clear[hidden]{display:none}
+.shop-search-hint{margin:8px 4px 0;text-align:center;color:var(--sub);font-size:12.5px;font-weight:700}
+.shop-search-results{margin-top:6px;animation:searchPop .28s ease}
+.shop-search-results[hidden]{display:none}
+@keyframes searchPop{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+.search-count{margin:16px 0 2px;text-align:center;font-weight:900;color:var(--pink);font-size:15px;word-break:break-word}
+.search-sec{margin-top:20px}
+.search-sec h3{font-family:"ZCOOL KuaiLe",sans-serif;font-weight:400;font-size:23px;margin:0}
+.search-sec .sub{color:var(--sub);font-size:13.5px;margin:5px 0 0}
+.search-empty{margin-top:16px;background:#fff;border:2.5px dashed var(--pink-mid);border-radius:20px;padding:26px 18px;text-align:center;color:var(--sub);line-height:1.8;box-shadow:var(--shadow-sm);word-break:break-word}
+.search-empty b{color:var(--pink)}
+.search-empty button{margin-top:12px;border:2px solid var(--ink);background:var(--pink);color:#fff;border-radius:999px;padding:8px 20px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:2px 2px 0 var(--ink)}
 .shop-sec{margin-top:24px}.shop-sec h3{font-family:"ZCOOL KuaiLe",sans-serif;font-weight:400;font-size:23px;margin:0}
 .shop-sec .sub{color:var(--sub);font-size:13.5px;margin:5px 0 0}
 .pack-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
@@ -966,6 +986,11 @@ body{background:radial-gradient(circle at 12% 0,#ffe3ef 0 180px,transparent 181p
       <div class="kicker">PNG MATERIAL SHOP</div><h2>我的素材小商店</h2>
       <p>这里收藏了各种精心整理的 PNG 透明底素材包，可以根据自己喜欢的风格挑选，让你的设计和创作变得更加有趣！</p>
       <p style="margin-top:10px;font-size:13px">♡ 阿Sue角色素材包已上架：<b>100张版 9.99元</b>、<b>全部339张版 14.99元</b>。预览图为低清带水印图，付款确认后由 Renne 人工发送 ZIP 压缩包。</p>
+    </div>
+    <div class="shop-search" id="shopSearchBox">
+      <div class="shop-search-bar"><span class="shop-search-ico" aria-hidden="true">🔍</span><input id="shopSearch" type="search" placeholder="搜素材包名字，比如：酷儿、芭比、韩系…" aria-label="搜索素材包名字" autocomplete="off" enterkeyhint="search"><button class="shop-search-clear" id="shopSearchClear" type="button" aria-label="清空搜索" hidden>×</button></div>
+      <p class="shop-search-hint">♡ 输入名字就能搜，付费和免费的都会一起找出来 ♡</p>
+      <div class="shop-search-results" id="shopSearchResults" aria-live="polite" hidden></div>
     </div>
     <div class="shop-entries" id="shopHome">
       <a class="shop-entry premium" href="#/shop/premium"><img src="assets/stickers/princess.png" alt=""><div class="k">👑 PREMIUM</div><h3>付费素材</h3><p><b id="premiumCount"></b> 个素材包<br>精选大包，付款后人工发送</p><span class="go">点进去看 →</span></a>
@@ -1842,7 +1867,7 @@ var DEFAULT_PACKS=[
 ];
 var PACK_KEY="renne-packs-v13-han-cover";
 function loadPacks(){try{var raw=localStorage.getItem(PACK_KEY);if(raw){var a=JSON.parse(raw);if(Array.isArray(a))return a;}}catch(e){}return JSON.parse(JSON.stringify(DEFAULT_PACKS));}
-var PACKS=loadPacks(); var packFilter="全部"; var shopType=null; var PACK_PER_PAGE=9, packPage=1, packSig=null, packShownPage=0; var pagerHTML=window.__pagerHTML;
+var PACKS=loadPacks(); var packFilter="全部"; var shopType=null; var shopQuery=""; var PACK_PER_PAGE=9, packPage=1, packSig=null, packShownPage=0; var pagerHTML=window.__pagerHTML;
 function savePacks(){try{localStorage.setItem(PACK_KEY,JSON.stringify(PACKS));}catch(e){}}
 function sortedPacks(){return PACKS.slice().sort(function(a,b){return (a.sort||0)-(b.sort||0)});}
 function packPrice(p){return p.type==="free"?"FREE 免费":(p.price||"价格咨询");}
@@ -1853,6 +1878,42 @@ function packCard(p){
  '<div class="pack-meta">素材数量：'+esc(p.count||"待填")+'</div><div class="pack-price">'+esc(packPrice(p))+'</div>'+
  '<div class="pack-actions"><a href="#/pack/'+encodeURIComponent(p.id)+'">查看详情</a><button type="button" class="main" data-pack-buy="'+esc(p.id)+'">'+(p.type==="free"?"⬇ 保存到本地":"购买咨询")+'</button></div></div></article>';
 }
+function normSearch(s){return String(s==null?"":s).toLowerCase().replace(/\s+/g,"");}
+function packMatchesSearch(p,q){
+ var hay=normSearch(p.name);
+ return q.split(/\s+/).filter(Boolean).every(function(t){return hay.indexOf(normSearch(t))>=0;});
+}
+function searchGroup(title,sub,list){
+ if(!list.length)return "";
+ return '<div class="search-sec"><h3>'+title+'（'+list.length+'个）</h3><p class="sub">'+sub+'</p><div class="pack-grid">'+list.map(packCard).join("")+'</div></div>';
+}
+function renderShopSearch(){
+ var box=document.getElementById("shopSearchBox"),res=document.getElementById("shopSearchResults"),clear=document.getElementById("shopSearchClear");
+ if(!box||!res)return;
+ box.hidden=!!shopType;
+ if(clear)clear.hidden=!shopQuery;
+ if(shopType||!shopQuery){res.hidden=true;res.innerHTML="";return;}
+ var hits=sortedPacks().filter(function(p){return packMatchesSearch(p,shopQuery);});
+ var prem=hits.filter(function(p){return p.type!=="free";});
+ var free=hits.filter(function(p){return p.type==="free";});
+ res.hidden=false;
+ if(!hits.length){
+  res.innerHTML='<div class="search-empty">呜…没找到和「<b>'+esc(shopQuery)+'</b>」相关的素材包 🥺<br>换个名字关键词试试，比如「酷儿」「芭比」「韩系」♡<br><button type="button" data-search-clear>清空搜索，看全部素材</button></div>';
+  return;
+ }
+ res.innerHTML='<p class="search-count">🔍 找到 '+hits.length+' 个和「'+esc(shopQuery)+'」相关的素材包 ♡</p>'
+  +searchGroup("👑 PREMIUM｜付费素材","标着价格的是付费包，看中后点进去购买咨询 ♡",prem)
+  +searchGroup("🎁 FREE｜免费素材","标着 FREE 的是免费包，点进去直接保存到本地 ♡",free);
+}
+function clearShopSearch(focus){
+ shopQuery="";
+ var input=document.getElementById("shopSearch");
+ if(input)input.value="";
+ var home=document.getElementById("shopHome");
+ if(home)home.hidden=!!shopType;
+ renderShopSearch();
+ if(focus&&input)input.focus();
+}
 function renderPacks(){
  var cats=["全部"].concat(PACK_CATEGORIES);sortedPacks().forEach(function(p){if(cats.indexOf(p.category)<0)cats.push(p.category);});
  document.getElementById("packChips").innerHTML=cats.map(function(c){return '<button type="button" class="pack-chip'+(packFilter===c?" on":"")+'" data-pack-cat="'+esc(c)+'">'+esc(c)+'</button>'}).join("");
@@ -1860,8 +1921,9 @@ function renderPacks(){
  var all=sortedPacks();
  document.getElementById("premiumCount").textContent=all.filter(function(p){return p.type!=="free"}).length;
  document.getElementById("freeCount").textContent=all.filter(function(p){return p.type==="free"}).length;
- document.getElementById("shopHome").hidden=!!shopType;
+ document.getElementById("shopHome").hidden=!!shopType||!!shopQuery;
  document.getElementById("shopList").hidden=!shopType;
+ renderShopSearch();
  if(shopType){
   var isFree=shopType==="free";
   document.getElementById("shopListTitle").textContent=isFree?"🎁 FREE DOWNLOAD｜免费素材":"👑 PREMIUM COLLECTION｜付费素材";
@@ -1894,6 +1956,16 @@ function renderPacks(){
  renderPackAdmin();
 }
 window.__v2RenderPacks=renderPacks;
+(function(){
+ var input=document.getElementById("shopSearch"),clear=document.getElementById("shopSearchClear"),res=document.getElementById("shopSearchResults"),composing=false;
+ if(input){
+  input.addEventListener("compositionstart",function(){composing=true;});
+  input.addEventListener("compositionend",function(){composing=false;shopQuery=input.value.trim();var home=document.getElementById("shopHome");if(home)home.hidden=!!shopType||!!shopQuery;renderShopSearch();});
+  input.addEventListener("input",function(){if(composing)return;shopQuery=input.value.trim();var home=document.getElementById("shopHome");if(home)home.hidden=!!shopType||!!shopQuery;renderShopSearch();});
+ }
+ if(clear)clear.addEventListener("click",function(){clearShopSearch(true);});
+ if(res)res.addEventListener("click",function(e){if(e.target.closest("[data-search-clear]"))clearShopSearch(true);});
+})();
 function packZipParts(p){
  if(p&&Array.isArray(p.zipParts)&&p.zipParts.length)return p.zipParts.filter(function(x){return x&&x.url;});
  if(p&&p.zipUrl)return [{label:"⬇ 保存到本地",url:p.zipUrl}];
