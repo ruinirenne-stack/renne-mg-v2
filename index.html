@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
-<meta name="renne-version" content="202612271736" />
+<meta name="renne-version" content="202612271812" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <link rel="icon" href="data:," />
@@ -156,6 +156,15 @@
   .more-btn .n.show{display:inline-flex}
   .result-count{font-size:13.5px;color:var(--sub);white-space:nowrap;margin-left:auto}
   .result-count b{color:var(--pink);font-size:17px}
+  .sortbar{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:9px}
+  .sortbar .sort-label{font-size:13px;font-weight:800;color:var(--sub)}
+  .sort-chip{border:2px solid var(--ink);background:#fff;color:var(--ink);font-size:13.5px;
+    font-weight:800;border-radius:999px;padding:7px 15px;cursor:pointer;min-height:38px;
+    font-family:inherit;transition:.16s}
+  .sort-chip:hover{background:var(--pink-pale)}
+  .sort-chip:active{transform:scale(.96)}
+  .sort-chip.on{background:var(--pink);color:#fff;box-shadow:2px 2px 0 var(--ink)}
+  @media (max-width:640px){.sort-chip{flex:1;padding:7px 6px;font-size:13px}}
   @media (max-width:640px){
     .filterbar{padding:9px 10px;gap:7px}
     .search{flex:1 1 100px;min-height:38px}
@@ -715,6 +724,12 @@ body{background:radial-gradient(circle at 12% 0,#ffe3ef 0 180px,transparent 181p
         <button class="more-btn" id="moreBtn" type="button" aria-expanded="false">更多筛选 ▾<span class="n" id="moreCount"></span></button>
         <span class="result-count">共 <b id="count">21</b> 条</span>
       </div>
+      <div class="sortbar" role="group" aria-label="价格排序">
+        <span class="sort-label">价格排序</span>
+        <button class="sort-chip on" type="button" data-sort="" aria-pressed="true">默认</button>
+        <button class="sort-chip" type="button" data-sort="asc" aria-pressed="false">价格低 → 高</button>
+        <button class="sort-chip" type="button" data-sort="desc" aria-pressed="false">价格高 → 低</button>
+      </div>
       <div class="active-bar" id="activeBar" aria-label="当前筛选条件"></div>
       <div class="drawer" id="drawer" role="group" aria-label="全部筛选">
         <label class="search drawer-search">
@@ -996,7 +1011,7 @@ var FILTERS = [
   {key:"school",label:"学校状态",options:["全部","未出学校","已出学校"]},
   {key:"fresh",label:"新出品",options:["全部","新出品"]}
 ];
-var state = {durGroup:"全部",pub:"全部",school:"全部",fresh:"全部",q:""};
+var state = {durGroup:"全部",pub:"全部",school:"全部",fresh:"全部",q:"",sort:""};
 
 /* marquee */
 (function(){
@@ -1033,6 +1048,11 @@ QUICK.forEach(function(q){
     render();
   });
   quickEl.appendChild(b);
+});
+
+/* price sort */
+document.querySelectorAll(".sort-chip").forEach(function(b){
+  b.addEventListener("click",function(){ state.sort = b.dataset.sort; render(); });
 });
 
 /* drawer filters */
@@ -1104,7 +1124,7 @@ function cardHTML(w){
 
 var grid = document.getElementById("grid");
 function isAllDefault(){
-  return FILTERS.every(function(f){ return state[f.key] === "全部"; }) && !state.q;
+  return FILTERS.every(function(f){ return state[f.key] === "全部"; }) && !state.q && !state.sort;
 }
 function render(){
   document.querySelectorAll(".chip").forEach(function(c){
@@ -1128,6 +1148,11 @@ function render(){
   mc.textContent = extra;
   mc.classList.toggle("show", extra > 0);
 
+  document.querySelectorAll(".sort-chip").forEach(function(c){
+    var on = state.sort === c.dataset.sort;
+    c.classList.toggle("on", on);
+    c.setAttribute("aria-pressed", on ? "true" : "false");
+  });
   var list = WORKS.filter(function(w){
     for(var i=0;i<FILTERS.length;i++){
       var k = FILTERS[i].key;
@@ -1139,6 +1164,14 @@ function render(){
     }
     return true;
   });
+  if(state.sort){
+    list = list.map(function(w,i){ return {w:w,i:i}; })
+      .sort(function(a,b){
+        var d = state.sort === "asc" ? a.w.price - b.w.price : b.w.price - a.w.price;
+        return d !== 0 ? d : a.i - b.i;
+      })
+      .map(function(x){ return x.w; });
+  }
   grid.innerHTML = list.map(cardHTML).join("");
   document.getElementById("count").textContent = list.length;
   document.getElementById("count2").textContent = list.length;
@@ -1151,6 +1184,7 @@ function render(){
     if(state[f.key] !== "全部") actives.push({key:f.key,label:state[f.key]});
   });
   if(state.q) actives.push({key:"q",label:"搜索：" + state.q});
+  if(state.sort) actives.push({key:"sort",label: state.sort === "asc" ? "价格低→高" : "价格高→低"});
   bar.classList.toggle("show", actives.length > 0);
   if(actives.length){
     var lab = document.createElement("span");
@@ -1165,7 +1199,9 @@ function render(){
       x.className = "x"; x.textContent = "✕";
       b.appendChild(x);
       b.addEventListener("click",function(){
-        if(a.key === "q"){
+        if(a.key === "sort"){
+          state.sort = "";
+        } else if(a.key === "q"){
           state.q = "";
           document.getElementById("search").value = "";
           document.getElementById("search2").value = "";
@@ -1208,7 +1244,7 @@ document.getElementById("search").addEventListener("input",onSearch);
 document.getElementById("search2").addEventListener("input",onSearch);
 function clearAll(){
   FILTERS.forEach(function(f){ state[f.key] = "全部"; });
-  state.q = ""; document.getElementById("search").value = ""; document.getElementById("search2").value = "";
+  state.q = ""; state.sort = ""; document.getElementById("search").value = ""; document.getElementById("search2").value = "";
   render();
 }
 document.getElementById("clearFilters").addEventListener("click",clearAll);
