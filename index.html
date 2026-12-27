@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
-<meta name="renne-version" content="202612271812" />
+<meta name="renne-version" content="202612271820" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <link rel="icon" href="data:," />
@@ -522,6 +522,10 @@ body.admin-on .admin-pack{display:block}
 .admin-pack input,.admin-pack select,.admin-pack textarea{width:100%;border:2px solid var(--ink);border-radius:10px;padding:9px 11px;font:inherit;margin:4px 0 10px;background:#fff}
 .admin-pack label{font-size:13px;font-weight:800;color:var(--sub)}
 .form-grid{display:grid;grid-template-columns:1fr;gap:0 14px}@media(min-width:720px){.form-grid{grid-template-columns:1fr 1fr}}
+.zip-sec{margin:18px 0}.zip-card{background:#fff;border:2px solid var(--ink);border-radius:16px;box-shadow:var(--shadow-sm);padding:14px;margin:10px 0}
+.zip-card label{font-size:12.5px;font-weight:800;color:var(--sub);display:block;margin-top:8px}
+.zip-card input,.zip-card select{width:100%;border:2px solid var(--ink);border-radius:10px;padding:8px 10px;font:inherit;background:#fff;box-sizing:border-box}
+.zip-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:560px){.zip-grid{grid-template-columns:1fr}}
 .pack-admin-row{display:flex;flex-wrap:wrap;gap:7px;align-items:center;border-top:1.5px dashed var(--pink-mid);padding:10px 0}
 .pack-admin-row b{flex:1;min-width:140px}.small-btn{border:2px solid var(--ink);background:#fff;border-radius:999px;padding:6px 12px;font-weight:800;cursor:pointer;font-family:inherit}
 .price-entries{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
@@ -887,6 +891,7 @@ body{background:radial-gradient(circle at 12% 0,#ffe3ef 0 180px,transparent 181p
   </footer>
 </div>
 
+<section class="page" data-page="adminzips" id="adminZipsPage"><div class="sec"><h2>🗂 压缩包管理（管理员）</h2><p style="color:var(--sub);line-height:1.7">分类查看所有素材压缩包，可改名称/分类/张数/价格/ZIP文件名/大小/状态，点保存存到这台设备。静态站限制：保存只在本机浏览器，不会自动同步给客户；正式上架请点「导出压缩包数据」复制发给满满同步。客户看不到这个页面。</p><div style="display:flex;flex-wrap:wrap;gap:9px;margin:12px 0"><button class="btn primary" id="saveZips" type="button">保存全部</button><button class="btn" id="exportZips" type="button">导出压缩包数据</button><a class="btn" href="#/shop">返回素材商店</a></div><div id="zipList"></div></div></section>
 <nav class="bottom-nav" aria-label="主导航"><a data-route="works" href="#/works">🎬 成片</a><a data-route="price" href="#/price">💰 价格</a><a data-route="custom" href="#/custom">♡ 定制</a><a data-route="shop" href="#/shop">🛍 素材包</a></nav>
 <div class="modal-back" id="modalBack" role="dialog" aria-modal="true" aria-label="作品详情">
   <div class="modal" id="modal"></div>
@@ -895,7 +900,7 @@ body{background:radial-gradient(circle at 12% 0,#ffe3ef 0 180px,transparent 181p
   <div class="ab-row">
     <span class="ab-tag">编辑模式</span>
     <span class="saved" id="adminSaved"></span>
-    <button class="btn primary" id="copyTitles" type="button">复制全部标题</button>
+    <a class="btn primary" href="#/admin-zips">🗂 压缩包管理</a><button class="btn primary" id="copyTitles" type="button">复制全部标题</button>
     <button class="btn" id="changePwBtn" type="button">改口令</button>
     <button class="btn" id="resetTitles" type="button">恢复默认命名</button>
     <button class="btn" id="exitAdmin" type="button">退出编辑</button>
@@ -1652,8 +1657,8 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-cons
 
 var PACK_CATEGORIES=["少女可爱风","Y2K复古风","甜美梦幻风","手账贴纸风","蝴蝶结素材","爱心星星素材","文字装饰素材","节日主题素材","其他创意素材"];
 var DEFAULT_PACKS=[
- {id:"sue-100",name:"阿Sue角色素材包 · 100张版",category:"少女可爱风",tags:["阿Sue","千禧Y2K","角色素材"],count:"100张",type:"premium",price:"9.9元",cover:"assets/pack-sue100-cover.jpg",previews:["assets/pack-sue100-overview1.jpg","assets/pack-sue100-overview2.jpg"],zipUrl:"",intro:"阿Sue千禧风角色素材100张。分类明细：发型发色20张、装扮全身20张、大头照表情15张、动作姿势15张、服装单品10张、朋友角色10张、道具小物10张。预览为全部素材总览拼图（带水印，点开可放大看），付款确认后由Renne人工发送ZIP压缩包。",sort:1},
- {id:"sue-all",name:"阿Sue角色素材包 · 全部版",category:"少女可爱风",tags:["阿Sue","千禧Y2K","全套339张"],count:"339张",type:"premium",price:"15元",cover:"assets/pack-sueall-cover.jpg",previews:["assets/pack-sueall-overview1.jpg","assets/pack-sueall-overview2.jpg"],zipUrl:"",intro:"阿Sue角色素材全部339张（基础包39+进阶包100+扩展包200）。分类明细：发型发色49张、装扮/角色全身68张、大头照表情41张、动作姿势39张、服装单品/道具46张、朋友角色26张、全景场景40张、游戏页面30张。预览为全部素材总览拼图（带水印，点开可放大看），付款确认后由Renne人工发送ZIP压缩包。",sort:2}
+ {id:"sue-100",name:"阿Sue角色素材包 · 100张版",category:"少女可爱风",tags:["阿Sue","千禧Y2K","角色素材"],count:"100张",type:"premium",price:"9.9元",cover:"assets/pack-sue100-cover.jpg",previews:["assets/pack-sue100-overview1.jpg","assets/pack-sue100-overview2.jpg"],zipUrl:"",intro:"阿Sue千禧风角色素材100张。分类明细：发型发色20张、装扮全身20张、大头照表情15张、动作姿势15张、服装单品10张、朋友角色10张、道具小物10张。预览为全部素材总览拼图（带水印，点开可放大看），付款确认后由Renne人工发送ZIP压缩包。",zipName:"阿Sue角色素材包_100张版_9.9元.zip",zipSize:"4.4MB",zipStatus:"已备好·人工发送",sort:1},
+ {id:"sue-all",name:"阿Sue角色素材包 · 全部版",category:"少女可爱风",tags:["阿Sue","千禧Y2K","全套339张"],count:"339张",type:"premium",price:"15元",cover:"assets/pack-sueall-cover.jpg",previews:["assets/pack-sueall-overview1.jpg","assets/pack-sueall-overview2.jpg"],zipUrl:"",intro:"阿Sue角色素材全部339张（基础包39+进阶包100+扩展包200）。分类明细：发型发色49张、装扮/角色全身68张、大头照表情41张、动作姿势39张、服装单品/道具46张、朋友角色26张、全景场景40张、游戏页面30张。预览为全部素材总览拼图（带水印，点开可放大看），付款确认后由Renne人工发送ZIP压缩包。",zipName:"阿Sue角色素材包_全部版_15元.zip",zipSize:"42MB",zipStatus:"已备好·人工发送",sort:2}
 ];
 var PACK_KEY="renne-packs-v4-sue-overview";
 function loadPacks(){try{var raw=localStorage.getItem(PACK_KEY);if(raw){var a=JSON.parse(raw);if(Array.isArray(a))return a;}}catch(e){}return JSON.parse(JSON.stringify(DEFAULT_PACKS));}
@@ -1754,6 +1759,22 @@ document.addEventListener("click",function(e){
  function move(id,dir){var a=sortedPacks();var i=a.findIndex(function(p){return p.id===id});var j=i+dir;if(i<0||j<0||j>=a.length)return;var t=a[i].sort;a[i].sort=a[j].sort;a[j].sort=t;PACKS=a;savePacks();renderPacks();}
  if(up)move(up.dataset.packUp,-1); if(dn)move(dn.dataset.packDown,1);
 });
+
+function zipCard(p){return '<div class="zip-card" data-zip-id="'+esc(p.id)+'"><b>'+esc(p.name)+'</b> <span class="tag">'+(p.type==="free"?"FREE 免费":"PREMIUM 付费")+'</span><div class="zip-grid">'
++'<div><label>名称</label><input data-zf="name" value="'+esc(p.name)+'"></div>'
++'<div><label>分类</label><input data-zf="category" value="'+esc(p.category||"")+'"></div>'
++'<div><label>张数</label><input data-zf="count" value="'+esc(p.count||"")+'"></div>'
++'<div><label>价格</label><input data-zf="price" value="'+esc(p.price||"")+'"></div>'
++'<div><label>免费/付费</label><select data-zf="type"><option value="free"'+(p.type==="free"?" selected":"")+'>免费区</option><option value="premium"'+(p.type!=="free"?" selected":"")+'>付费区</option></select></div>'
++'<div><label>状态</label><input data-zf="zipStatus" value="'+esc(p.zipStatus||"已备好")+'"></div>'
++'<div><label>ZIP文件名</label><input data-zf="zipName" value="'+esc(p.zipName||"")+'"></div>'
++'<div><label>ZIP大小</label><input data-zf="zipSize" value="'+esc(p.zipSize||"")+'"></div>'
++'</div></div>';}
+function renderZips(){var box=document.getElementById("zipList");if(!box)return;var free=sortedPacks().filter(function(p){return p.type==="free"}),prem=sortedPacks().filter(function(p){return p.type!=="free"});
+box.innerHTML='<div class="zip-sec"><h3>🎁 免费区（'+free.length+'个）</h3>'+(free.map(zipCard).join("")||'<div class="empty-box">暂无免费压缩包</div>')+'</div><div class="zip-sec"><h3>💎 付费区（'+prem.length+'个）</h3>'+(prem.map(zipCard).join("")||'<div class="empty-box">暂无付费压缩包</div>')+'</div>';}
+function collectZips(){document.querySelectorAll("[data-zip-id]").forEach(function(card){var p=PACKS.filter(function(x){return x.id===card.dataset.zipId})[0];if(!p)return;card.querySelectorAll("[data-zf]").forEach(function(inp){p[inp.dataset.zf]=inp.value.trim();});});}
+var sz=document.getElementById("saveZips");if(sz)sz.addEventListener("click",function(){collectZips();savePacks();renderPacks();renderZips();showToast("压缩包已保存到这台设备 ♡");});
+var ez=document.getElementById("exportZips");if(ez)ez.addEventListener("click",function(){collectZips();savePacks();copyText(JSON.stringify(PACKS,null,2),ez,"压缩包数据已复制 ♡ 发给满满同步正式版");});
 /* router */
 function route(){
  var h=location.hash||"#/works";
@@ -1762,11 +1783,13 @@ function route(){
  else if(h==="#/price"||h==="#price")page="price";
  else if(h==="#/custom")page="custom";
  else if(h==="#/shop")page="shop";
+ else if(h==="#/admin-zips"){if(document.body.classList.contains("admin-on"))page="adminzips";else page="shop";}
  else page="works";
  document.querySelectorAll("[data-page]").forEach(function(el){el.classList.toggle("on",el.dataset.page===page);});
  document.querySelectorAll("[data-route]").forEach(function(a){a.classList.toggle("on",a.dataset.route===page||(page==="pack"&&a.dataset.route==="shop"));});
  if(page==="pack")renderPackDetail(packId);
  if(page==="shop")renderPacks();
+ if(page==="adminzips")renderZips();
  window.scrollTo({top:0,behavior:"auto"});
 }
 window.addEventListener("hashchange",route);
