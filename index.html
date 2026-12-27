@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
-<meta name="renne-version" content="202612271930" />
+<meta name="renne-version" content="202612271940" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <link rel="icon" href="data:," />
@@ -415,17 +415,23 @@
   .admin-entry{margin-top:10px;border:0;background:transparent;color:#c49aab;
     font-size:12px;font-family:inherit;cursor:pointer;padding:6px 10px;min-height:32px}
   .admin-entry:hover{color:var(--sub);text-decoration:underline}
-  .admin-bar{position:fixed;left:50%;transform:translateX(-50%);z-index:90;
-    bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    width:min(680px,94vw);background:#fff;border:2px solid var(--ink);border-radius:18px;
-    box-shadow:var(--shadow);padding:11px 13px;display:none}
+  .admin-bar{position:fixed;right:12px;z-index:90;
+    bottom:calc(86px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    display:none}
   .admin-bar.show{display:block}
-  body.admin-on{padding-bottom:170px}
-  .admin-bar .ab-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .admin-bar.open{width:min(360px,92vw);background:#fff;border:2px solid var(--ink);border-radius:16px;
+    box-shadow:var(--shadow);padding:10px}
+  .admin-bar .ab-row{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+  .admin-bar:not(.open) .ab-row>*:not(.ab-toggle){display:none}
+  .admin-bar:not(.open) .pw-panel{display:none!important}
+  .admin-bar .ab-more{display:none;width:100%;flex-wrap:wrap;gap:7px;align-items:center}
+  .admin-bar.open .ab-more{display:flex}
+  .admin-bar .ab-toggle{margin-left:auto;box-shadow:var(--shadow)}
+  .admin-bar.open .ab-toggle{box-shadow:none}
   .admin-bar .ab-tag{background:var(--mint);color:#fff;font-weight:800;font-size:13px;
     border:2px solid var(--ink);border-radius:999px;padding:4px 12px}
-  .admin-bar .ab-note{width:100%;margin:2px 0 0;font-size:12.5px;line-height:1.6;color:var(--sub);font-weight:700}
-  .admin-bar .btn{padding:7px 15px;font-size:13.5px;min-height:38px}
+  .admin-bar .ab-note{width:100%;margin:0;font-size:12px;line-height:1.5;color:var(--sub);font-weight:700}
+  .admin-bar .btn{padding:6px 13px;font-size:13px;min-height:34px}
   .admin-bar .saved{font-size:12.5px;color:var(--mint);font-weight:800}
   .pw-panel{display:none;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;
     padding-top:10px;border-top:1.5px dashed var(--pink-mid)}
@@ -706,6 +712,25 @@ body{background:radial-gradient(circle at 12% 0,#ffe3ef 0 180px,transparent 181p
 </header>
 
 <div class="wrap" id="top">
+<div class="admin-bar" id="adminBar" aria-label="管理员编辑">
+  <div class="ab-row">
+    <span class="ab-tag">编辑模式</span>
+    <span class="saved" id="adminSaved"></span>
+    <a class="btn primary" href="#/admin-zips">🗂 压缩包</a>
+    <button class="btn" id="exitAdmin" type="button">退出</button>
+    <button class="btn ab-toggle" id="adminToggle" type="button" aria-expanded="false">🛠 编辑 ▾</button>
+    <div class="ab-more" id="adminMore">
+      <button class="btn primary" id="copyTitles" type="button">复制全部标题</button>
+      <button class="btn" id="changePwBtn" type="button">改口令</button>
+      <button class="btn" id="resetTitles" type="button">恢复默认命名</button>
+      <p class="ab-note">改标题框自动保存到这台手机；要同步给客户看，点「复制全部标题」发给满满。</p>
+    </div>
+  </div>
+  <div class="pw-panel" id="pwPanel">
+    <input id="newPw" type="password" placeholder="输入新口令" aria-label="新口令" autocomplete="new-password">
+    <button class="btn primary" id="savePw" type="button">保存新口令</button>
+  </div>
+</div>
   <section class="banner page" data-page="works">
     <div class="banner-text">
       <h1><span class="renne">Renne</span> 定制动画<br><span class="hl">MG 作品选片库</span></h1>
@@ -914,21 +939,6 @@ body{background:radial-gradient(circle at 12% 0,#ffe3ef 0 180px,transparent 181p
 <nav class="bottom-nav" aria-label="主导航"><a data-route="works" href="#/works">🎬 成片</a><a data-route="price" href="#/price">💰 价格</a><a data-route="custom" href="#/custom">♡ 定制</a><a data-route="shop" href="#/shop">🛍 素材包</a></nav>
 <div class="modal-back" id="modalBack" role="dialog" aria-modal="true" aria-label="作品详情">
   <div class="modal" id="modal"></div>
-</div>
-<div class="admin-bar" id="adminBar" aria-label="管理员编辑">
-  <div class="ab-row">
-    <span class="ab-tag">编辑模式</span>
-    <span class="saved" id="adminSaved"></span>
-    <a class="btn primary" href="#/admin-zips">🗂 压缩包管理</a><button class="btn primary" id="copyTitles" type="button">复制全部标题</button>
-    <button class="btn" id="changePwBtn" type="button">改口令</button>
-    <button class="btn" id="resetTitles" type="button">恢复默认命名</button>
-    <button class="btn" id="exitAdmin" type="button">退出编辑</button>
-    <p class="ab-note">直接改每条下面的标题框，改完自动保存到这台设备；想让所有人看到新名字，点「复制全部标题」发给满满同步。<br>本站为 GitHub Pages 永久托管，视频地址长期有效，不用续期，发客户前也不用先来确认。</p>
-  </div>
-  <div class="pw-panel" id="pwPanel">
-    <input id="newPw" type="password" placeholder="输入新口令" aria-label="新口令" autocomplete="new-password">
-    <button class="btn primary" id="savePw" type="button">保存新口令</button>
-  </div>
 </div>
 
 <div class="pw-back" id="pwBack" role="dialog" aria-modal="true" aria-label="管理员验证">
@@ -1611,6 +1621,8 @@ function enterAdmin(){
   isAdmin = true;
   document.body.classList.add("admin-on");
   document.getElementById("adminBar").classList.add("show");
+  document.getElementById("adminBar").classList.remove("open");
+  document.getElementById("adminToggle").textContent="🛠 编辑 ▾";
   document.getElementById("adminSaved").textContent = "";
   closePw(); render();
   showToast("已进入编辑模式，改标题框就行 ♡");
@@ -1632,10 +1644,12 @@ document.getElementById("pwInput").addEventListener("keydown",function(e){
   if(e.key === "Enter") tryPw();
 });
 pwBack.addEventListener("click",function(e){ if(e.target === pwBack) closePw(); });
+document.getElementById("adminToggle").addEventListener("click",function(){var b=document.getElementById("adminBar");var open=b.classList.toggle("open");this.textContent=open?"↩ 收起":"🛠 编辑 ▾";this.setAttribute("aria-expanded",open?"true":"false");});
 document.getElementById("exitAdmin").addEventListener("click",function(){
   isAdmin = false;
   document.body.classList.remove("admin-on");
-  document.getElementById("adminBar").classList.remove("show");
+  document.getElementById("adminBar").classList.remove("show","open");
+  document.getElementById("adminToggle").textContent="🛠 编辑 ▾";
   document.getElementById("pwPanel").classList.remove("show");
   closeModal(); render(); if(window.__v2RenderPacks)window.__v2RenderPacks();
   showToast("已退出编辑模式");
