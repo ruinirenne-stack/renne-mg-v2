@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
-<meta name="renne-version" content="202612272010" />
+<meta name="renne-version" content="202612272112" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <link rel="icon" href="data:," />
@@ -695,6 +695,31 @@ body{background:radial-gradient(circle at 12% 0,#ffe3ef 0 180px,transparent 181p
 .wx-save-actions .btn[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.wx-save-arrow{animation:none}}
 </style>
+
+<style id="renne-bgm-style">
+/* cute bgm disc + click sound */
+#bgmBtn{position:fixed;left:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:95;
+ width:58px;height:58px;border:2.5px solid var(--ink);border-radius:50%;cursor:pointer;padding:0;
+ background:radial-gradient(circle at 50% 50%,#fff 0 18%,#ffb3d1 19% 34%,#ff6fa5 35% 58%,#2b1620 59% 100%);
+ box-shadow:3px 3px 0 var(--ink);display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+#bgmBtn .disc{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;
+ background:repeating-radial-gradient(circle,#3a2230 0 3px,#54304a 3px 5px);
+ border:2px solid rgba(255,255,255,.85);font-size:19px;line-height:1;text-shadow:0 1px 0 #2b1620}
+#bgmBtn .disc i{font-style:normal;background:#ff8fbf;border:2px solid #fff;border-radius:50%;width:24px;height:24px;display:grid;place-items:center}
+#bgmBtn .disc{animation:bgmSpin 3.6s linear infinite;animation-play-state:paused}
+#bgmBtn.playing .disc{animation-play-state:running}
+#bgmBtn .note{position:absolute;color:#ff4f92;font-size:15px;font-weight:900;opacity:0;pointer-events:none;text-shadow:1px 1px 0 #fff}
+#bgmBtn.playing .note{animation:bgmFloat 1.8s ease-in-out infinite}
+#bgmBtn .note.n1{right:-4px;top:-8px}#bgmBtn .note.n2{left:-6px;top:2px;animation-delay:.55s;color:#ffb020}
+#bgmBtn .note.n3{right:2px;bottom:-10px;animation-delay:1.1s;color:#ff8fbf}
+#bgmBtn .bgm-label{position:absolute;left:50%;transform:translateX(-50%);bottom:-19px;white-space:nowrap;
+ background:#fff;border:2px solid var(--ink);border-radius:999px;padding:1px 8px;font-size:11px;font-weight:900;color:#d6336c;box-shadow:2px 2px 0 var(--ink)}
+#bgmBtn:active{transform:scale(.94)}
+@keyframes bgmSpin{to{transform:rotate(360deg)}}
+@keyframes bgmFloat{0%{opacity:0;transform:translateY(4px) rotate(-8deg) scale(.8)}35%{opacity:1}100%{opacity:0;transform:translateY(-16px) rotate(12deg) scale(1.15)}}
+@media(max-width:760px){#bgmBtn{width:54px;height:54px;left:10px}#bgmBtn .disc{width:41px;height:41px}}
+@media(prefers-reduced-motion:reduce){#bgmBtn.playing .disc,#bgmBtn.playing .note{animation:none}}
+</style>
 </head>
 <body>
 <div class="float-deco" aria-hidden="true"><span>✦</span><span>♡</span><span>🎀</span><span>★</span></div>
@@ -723,6 +748,11 @@ body{background:radial-gradient(circle at 12% 0,#ffe3ef 0 180px,transparent 181p
       <button class="btn primary" id="copyTitles" type="button">复制全部标题</button>
       <button class="btn" id="changePwBtn" type="button">改口令</button>
       <button class="btn" id="resetTitles" type="button">恢复默认命名</button>
+      <button class="btn primary" id="bgmUploadBtn" type="button">🎵 上传背景音乐</button>
+      <button class="btn" id="bgmExportBtn" type="button">导出音乐发满满</button>
+      <button class="btn" id="bgmRemoveBtn" type="button">恢复默认音乐</button>
+      <input id="bgmFile" type="file" accept="audio/*,.mp3,.m4a,.aac,.ogg,.wav" hidden>
+      <p class="ab-note" id="bgmAdminNote">背景音乐：上传后先在这台手机生效；点「导出音乐发满满」把文件发给满满同步正式版，客户打开才听得到同一首。浏览器不许一打开就出声，客户点一下页面后会自动开始。</p>
       <p class="ab-note">改标题框自动保存到这台手机；要同步给客户看，点「复制全部标题」发给满满。</p>
     </div>
   </div>
@@ -2036,6 +2066,189 @@ renderPacks();route();
    ],{duration:620,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=(function(n){return function(){n.remove()}})(el);
   }
  },{passive:true});
+})();
+</script>
+
+<button id="bgmBtn" type="button" aria-label="播放或暂停背景音乐" aria-pressed="false" title="点一下播放/暂停音乐 ♡">
+  <span class="disc"><i>♪</i></span><span class="note n1">♪</span><span class="note n2">♫</span><span class="note n3">♡</span>
+  <span class="bgm-label" id="bgmLabel">点我听歌</span>
+</button>
+<audio id="bgmAudio" loop preload="none"></audio>
+
+<script>
+/* Renne cute click sound + BGM (first tap starts: browsers block sound before interaction) */
+(function(){
+"use strict";
+var BGM_DEFAULT_URL="assets/bgm.mp3";
+var btn=document.getElementById("bgmBtn"),label=document.getElementById("bgmLabel"),audio=document.getElementById("bgmAudio");
+var AC=window.AudioContext||window.webkitAudioContext,ctx=null,master=null,clickGain=null;
+var playing=false,userOff=false,started=false,autoPaused=false,source="synth",uploaded=null,objectUrl=null,defaultFailed=false;
+try{userOff=localStorage.getItem("renne-bgm-off")==="1";}catch(e){}
+function ensureCtx(){
+ if(!AC)return null;
+ if(!ctx){ctx=new AC();master=ctx.createGain();master.gain.value=.9;
+  var comp=ctx.createDynamicsCompressor();master.connect(comp);comp.connect(ctx.destination);
+  clickGain=ctx.createGain();clickGain.gain.value=.9;clickGain.connect(master);}
+ if(ctx.state==="suspended")ctx.resume();
+ return ctx;
+}
+/* ---- cute pop / bubble click ---- */
+var lastPop=0;
+function pop(kind){
+ var now=performance.now();if(now-lastPop<70)return;lastPop=now;
+ if(!ensureCtx())return;
+ var t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();
+ f.type="lowpass";f.frequency.value=2400;o.type="sine";
+ var base=kind==="bubble"?430+Math.random()*90:560+Math.random()*140;
+ o.frequency.setValueAtTime(base,t);
+ o.frequency.exponentialRampToValueAtTime(base*(kind==="bubble"?1.7:1.45),t+.09);
+ g.gain.setValueAtTime(.0001,t);
+ g.gain.exponentialRampToValueAtTime(kind==="bubble"?.055:.075,t+.015);
+ g.gain.exponentialRampToValueAtTime(.0001,t+.14);
+ o.connect(f);f.connect(g);g.connect(clickGain);o.start(t);o.stop(t+.16);
+ /* tiny sparkle overtone, very soft */
+ var o2=ctx.createOscillator(),g2=ctx.createGain();o2.type="triangle";
+ o2.frequency.setValueAtTime(base*2.02,t);o2.frequency.exponentialRampToValueAtTime(base*2.6,t+.07);
+ g2.gain.setValueAtTime(.0001,t);g2.gain.exponentialRampToValueAtTime(.018,t+.012);
+ g2.gain.exponentialRampToValueAtTime(.0001,t+.1);
+ o2.connect(g2);g2.connect(clickGain);o2.start(t);o2.stop(t+.12);
+}
+document.addEventListener("pointerdown",function(e){
+ var t=e.target;
+ if(t.closest&&t.closest("#bgmBtn"))return;
+ if(t.closest&&t.closest("input,textarea,select,video"))return;
+ var hit=t.closest&&t.closest("button,a,.card,.entry-card,.chip,.pack-chip,[data-consult]");
+ if(hit)pop(hit.closest(".card,.entry-card")?"bubble":"pop");
+ if(!started&&!userOff)startBgm();
+},{passive:true});
+/* ---- built-in soft music-box loop (until a real song is uploaded/synced) ---- */
+var synthTimer=null,step=0,nextTime=0,synthGain=null;
+var MELODY=[523.25,659.25,783.99,880,783.99,659.25,587.33,659.25,
+ 523.25,659.25,783.99,1046.5,880,783.99,659.25,587.33,
+ 440,523.25,659.25,783.99,659.25,523.25,587.33,493.88,
+ 523.25,0,659.25,0,587.33,0,523.25,0];
+var BASS=[261.63,196,220,261.63,174.61,196,261.63,196];
+function note(freq,t,dur,vol,type){
+ if(!freq)return;var o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();
+ f.type="lowpass";f.frequency.value=3200;o.type=type||"sine";o.frequency.value=freq;
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);
+ g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ o.connect(f);f.connect(g);g.connect(synthGain);o.start(t);o.stop(t+dur+.05);
+}
+function schedule(){
+ while(nextTime<ctx.currentTime+.35){
+  var beat=.42;
+  note(MELODY[step%MELODY.length],nextTime,.55,.11,"sine");
+  note(MELODY[step%MELODY.length]*2,nextTime,.3,.022,"triangle");
+  if(step%4===0)note(BASS[(step/4)%BASS.length|0],nextTime,1.5,.045,"triangle");
+  step++;nextTime+=beat;
+ }
+}
+function startSynth(){
+ if(!ensureCtx())return;
+ if(!synthGain){synthGain=ctx.createGain();synthGain.gain.value=.85;synthGain.connect(master);}
+ source="synth";step=0;nextTime=ctx.currentTime+.06;schedule();
+ clearInterval(synthTimer);synthTimer=setInterval(schedule,120);
+ setPlaying(true);
+}
+function stopSynth(){clearInterval(synthTimer);synthTimer=null;}
+/* ---- file music (uploaded blob or synced assets/bgm.mp3) ---- */
+function setPlaying(on){
+ playing=on;btn.classList.toggle("playing",on);btn.setAttribute("aria-pressed",on?"true":"false");
+ label.textContent=on?"♪ 播放中":"点我听歌";
+}
+function playFile(url,kind){
+ stopSynth();source=kind;
+ if(audio.src!==url)audio.src=url;
+ audio.volume=.55;audio.loop=true;
+ var pr=audio.play();
+ if(pr&&pr.catch)pr.catch(function(){ if(kind==="default"){defaultFailed=true;startSynth();} });
+ setPlaying(true);
+}
+audio.addEventListener("error",function(){
+ if(source==="default"&&playing){defaultFailed=true;startSynth();}
+});
+function startBgm(){
+ started=true;ensureCtx();
+ if(uploaded&&objectUrl)playFile(objectUrl,"upload");
+ else if(!defaultFailed)playFile(new URL(BGM_DEFAULT_URL,location.href).href,"default");
+ else startSynth();
+}
+function pauseBgm(byUser){
+ if(source==="synth")stopSynth();else audio.pause();
+ setPlaying(false);
+ if(byUser){userOff=true;try{localStorage.setItem("renne-bgm-off","1");}catch(e){}}
+}
+btn.addEventListener("click",function(){
+ pop("bubble");
+ if(playing){pauseBgm(true);label.textContent="继续播放";}
+ else{userOff=false;try{localStorage.removeItem("renne-bgm-off");}catch(e){}autoPaused=false;startBgm();}
+});
+/* pause BGM while a work preview video plays, resume after */
+document.addEventListener("play",function(e){
+ if(e.target&&e.target.tagName==="VIDEO"&&playing){autoPaused=true;pauseBgm(false);}
+},true);
+function maybeResume(e){
+ if(e.target&&e.target.tagName==="VIDEO"&&autoPaused&&!userOff){autoPaused=false;startBgm();}
+}
+document.addEventListener("pause",maybeResume,true);
+document.addEventListener("ended",maybeResume,true);
+/* ---- admin upload: IndexedDB on this device + export to sync formally ---- */
+function idb(){
+ return new Promise(function(res,rej){
+  var r=indexedDB.open("renne-music",1);
+  r.onupgradeneeded=function(){r.result.createObjectStore("kv");};
+  r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};
+ });
+}
+function idbOp(mode,fn){
+ return idb().then(function(db){return new Promise(function(res,rej){
+  var tx=db.transaction("kv",mode),st=tx.objectStore("kv"),rq=fn(st);
+  rq.onsuccess=function(){res(rq.result);};rq.onerror=function(){rej(rq.error);};
+ });});
+}
+function toast(msg){var t=document.getElementById("toast");if(!t)return;t.textContent=msg;t.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove("show");},3200);}
+function adminNote(){
+ var el=document.getElementById("bgmAdminNote");if(!el)return;
+ el.textContent=uploaded?("当前背景音乐：「"+uploaded.name+"」（已存这台手机）。点「导出音乐发满满」把文件发给满满同步正式版，客户打开才听得到同一首。浏览器不许一打开就出声，客户点一下页面后会自动开始。")
+  :"背景音乐：上传后先在这台手机生效；点「导出音乐发满满」把文件发给满满同步正式版，客户打开才听得到同一首。浏览器不许一打开就出声，客户点一下页面后会自动开始。";
+}
+function applyUploaded(rec,autoplay){
+ uploaded=rec;
+ if(objectUrl)URL.revokeObjectURL(objectUrl);
+ objectUrl=rec?URL.createObjectURL(rec.blob):null;
+ adminNote();
+ if(autoplay&&(playing||started))startBgm();
+}
+idbOp("readonly",function(st){return st.get("bgm");}).then(function(rec){
+ if(rec&&rec.blob)applyUploaded(rec,false);
+}).catch(function(){});
+var fileInput=document.getElementById("bgmFile");
+document.getElementById("bgmUploadBtn").addEventListener("click",function(){fileInput.click();});
+fileInput.addEventListener("change",function(){
+ var f=fileInput.files&&fileInput.files[0];fileInput.value="";if(!f)return;
+ if(f.size>30*1024*1024){toast("音乐文件太大了，选 30MB 以内的哦");return;}
+ var rec={blob:f,name:f.name,type:f.type,updated:Date.now()};
+ idbOp("readwrite",function(st){return st.put(rec,"bgm");}).then(function(){
+  userOff=false;try{localStorage.removeItem("renne-bgm-off");}catch(e){}
+  applyUploaded(rec,false);started=true;startBgm();
+  toast("背景音乐已换好 ♪ 这台手机先听到了，记得导出发满满同步给客户");
+ }).catch(function(){toast("保存音乐失败，换个文件再试试");});
+});
+document.getElementById("bgmExportBtn").addEventListener("click",function(){
+ if(!uploaded){toast("还没有上传音乐，先点「上传背景音乐」选一首");return;}
+ var a=document.createElement("a");a.href=URL.createObjectURL(uploaded.blob);
+ a.download=uploaded.name||"renne-bgm.mp3";document.body.appendChild(a);a.click();a.remove();
+ setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+ toast("音乐已导出，把这个文件发给满满同步正式版 ♡");
+});
+document.getElementById("bgmRemoveBtn").addEventListener("click",function(){
+ idbOp("readwrite",function(st){return st.delete("bgm");}).catch(function(){});
+ var was=playing;applyUploaded(null,false);defaultFailed=false;
+ if(was)startBgm();
+ toast("已恢复默认音乐");
+});
+adminNote();
 })();
 </script>
 <div class="lightbox" id="lightbox" role="dialog" aria-label="素材预览放大"><div class="lightbox-tip">点图片放大/缩小 · 双指可缩放 · 点空白处关闭</div><img id="lightboxImg" alt="素材总览预览放大"></div>
