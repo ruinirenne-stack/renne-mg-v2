@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
-<meta name="renne-version" content="202612272315" />
+<meta name="renne-version" content="202612272319" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <link rel="icon" href="data:," />
@@ -2175,7 +2175,8 @@ function route(){
  if(page==="pack")renderPackDetail(packId);
  if(page==="shop")renderPacks();
  if(page==="adminzips")renderZips();
- window.scrollTo({top:0,behavior:"auto"});
+ if(page==="shop"&&shopType){var sl=document.getElementById("shopList");window.scrollTo({top:Math.max(0,sl.getBoundingClientRect().top+window.scrollY-58),behavior:"auto"});}
+ else window.scrollTo({top:0,behavior:"auto"});
 }
 window.addEventListener("hashchange",route);
 renderPacks();route();
