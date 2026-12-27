@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
-<meta name="renne-version" content="202612272218" />
+<meta name="renne-version" content="202612272258" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <link rel="icon" href="data:," />
@@ -553,6 +553,13 @@ button:active,a:active,.card:active,.entry-card:active{transform:scale(.96)}
 .click-spark{position:fixed;z-index:9999;pointer-events:none;font-size:15px;line-height:1;color:#ff4f92;text-shadow:0 1px 0 #fff}
 @media(max-width:760px){.banner-art .st-note{display:none}.banner-art .st-cat{width:82%!important;left:9%!important}}
 @media(prefers-reduced-motion:reduce){.click-spark{display:none}}
+.wechat-pill{position:relative;z-index:5;display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:9px 16px 9px 10px;background:#fff;border:2.5px solid var(--ink);border-radius:999px;box-shadow:3px 3px 0 var(--ink);font:inherit;font-weight:800;color:var(--ink);cursor:pointer;transition:.18s}
+.wechat-pill:hover{transform:translateY(-2px) rotate(-1deg)}
+.wechat-pill:active{transform:scale(.96)}
+.wechat-pill img{width:26px;height:26px;object-fit:contain}
+.wechat-pill .wx-id{color:var(--pink);letter-spacing:.5px}
+.wechat-pill .wx-copy{font-size:12px;background:var(--pink-soft);border:1.5px solid var(--ink);border-radius:999px;padding:2px 9px}
+@media(max-width:760px){.wechat-pill{font-size:14px;padding:8px 13px 8px 8px}}
 </style>
 <script>
 (function(){try{var cur=document.querySelector('meta[name="renne-version"]').content;
@@ -769,7 +776,8 @@ body{background:radial-gradient(circle at 12% 0,#ffe3ef 0 180px,transparent 181p
         <a class="primary" href="#/works">成片选购</a><a href="#/custom">专属定制 ♡</a><a href="#/shop">PNG素材小商店</a><a href="#/price">价格表</a>
         <a href="downloads/ae-convert.html" target="_blank" rel="noopener">AE 转版本</a>
       </div>
-      <span class="count-ribbon">★ 共 21 条 · 点任意缩略图看预览</span>
+      <button class="wechat-pill" id="wechatCopy" type="button" aria-label="复制微信号 Linuu831"><img src="assets/stickers/double-heart.png" alt="">微信 <span class="wx-id">Linuu831</span><span class="wx-copy">点我复制 ♡</span><img src="assets/stickers/pink-flower.png" alt=""></button>
+      <br><span class="count-ribbon">★ 共 21 条 · 点任意缩略图看预览</span>
     </div>
     <div class="banner-art" aria-hidden="true"><img class="sticker st-plaid" src="assets/stickers/plaid-heart.png" alt=""><img class="sticker st-polka" src="assets/stickers/polka-heart.png" alt=""><img class="sticker st-flower" src="assets/stickers/pink-flower.png" alt=""><img class="sticker st-note" src="assets/stickers/pink-note.png" alt=""><img class="sticker st-cat" src="assets/stickers/cat.png" alt=""></div>
   </section>
@@ -2097,7 +2105,8 @@ renderPacks();route();
 /* Renne cute click sound + BGM (first tap starts: browsers block sound before interaction) */
 (function(){
 "use strict";
-var BGM_DEFAULT_URL="assets/bgm.mp3";
+var BGM_ABS_URL="https://ruinirenne-stack.github.io/renne-mg-v2/assets/bgm.mp3";
+var BGM_DEFAULT_URL=(location.hostname==="ruinirenne-stack.github.io")?"assets/bgm.mp3":BGM_ABS_URL;
 var btn=document.getElementById("bgmBtn"),label=document.getElementById("bgmLabel"),audio=document.getElementById("bgmAudio");
 var AC=window.AudioContext||window.webkitAudioContext,ctx=null,master=null,clickGain=null;
 var playing=false,userOff=false,started=false,autoPaused=false,source="synth",uploaded=null,objectUrl=null,defaultFailed=false;
@@ -2180,17 +2189,16 @@ function playFile(url,kind){
  if(audio.src!==url)audio.src=url;
  audio.volume=.55;audio.loop=true;
  var pr=audio.play();
- if(pr&&pr.catch)pr.catch(function(){ if(kind==="default"){defaultFailed=true;startSynth();} });
+ if(pr&&pr.catch)pr.catch(function(){ if(kind==="default"&&audio.src!==BGM_ABS_URL){playFile(BGM_ABS_URL,"default");}else if(kind==="default"){defaultFailed=true;setPlaying(false);label.textContent="点我听歌";} });
  setPlaying(true);
 }
 audio.addEventListener("error",function(){
- if(source==="default"&&playing){defaultFailed=true;startSynth();}
+ if(source==="default"&&playing){if(audio.src!==BGM_ABS_URL){playFile(BGM_ABS_URL,"default");}else{defaultFailed=true;setPlaying(false);label.textContent="点我听歌";}}
 });
 function startBgm(){
  started=true;ensureCtx();
  if(uploaded&&objectUrl)playFile(objectUrl,"upload");
- else if(!defaultFailed)playFile(new URL(BGM_DEFAULT_URL,location.href).href,"default");
- else startSynth();
+ else playFile(new URL(BGM_DEFAULT_URL,location.href).href,"default");
 }
 function pauseBgm(byUser){
  if(source==="synth")stopSynth();else audio.pause();
@@ -2200,7 +2208,7 @@ function pauseBgm(byUser){
 btn.addEventListener("click",function(){
  pop("bubble");
  if(playing){pauseBgm(true);label.textContent="继续播放";}
- else{userOff=false;try{localStorage.removeItem("renne-bgm-off");}catch(e){}autoPaused=false;startBgm();}
+ else{userOff=false;defaultFailed=false;try{localStorage.removeItem("renne-bgm-off");}catch(e){}autoPaused=false;startBgm();}
 });
 /* pause BGM while a work preview video plays, resume after */
 document.addEventListener("play",function(e){
@@ -2270,5 +2278,14 @@ adminNote();
 })();
 </script>
 <div class="lightbox" id="lightbox" role="dialog" aria-label="素材预览放大"><div class="lightbox-tip">点图片放大/缩小 · 双指可缩放 · 点空白处关闭</div><img id="lightboxImg" alt="素材总览预览放大"></div>
+<script>
+document.getElementById("wechatCopy").addEventListener("click",function(){
+ var id="Linuu831",btn=this;
+ function done(){var c=btn.querySelector(".wx-copy");c.textContent="已复制 ✓";setTimeout(function(){c.textContent="点我复制 ♡";},2200);
+  var t=document.getElementById("toast");if(t){t.textContent="微信号 Linuu831 已复制，去微信加我吧 ♡";t.classList.add("show");clearTimeout(t._wx);t._wx=setTimeout(function(){t.classList.remove("show");},3000);}}
+ function fallback(){var ta=document.createElement("textarea");ta.value=id;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done();}catch(e){}ta.remove();}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(id).then(done).catch(fallback);}else fallback();
+});
+</script>
 </body>
 </html>
