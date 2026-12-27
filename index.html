@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
-<meta name="renne-version" content="202612271823" />
+<meta name="renne-version" content="202612271826" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <link rel="icon" href="data:," />
@@ -1659,10 +1659,10 @@ var PACK_CATEGORIES=["少女可爱风","Y2K复古风","甜美梦幻风","手账�
 var DEFAULT_PACKS=[
  {id:"sue-100",name:"阿Sue角色素材包100张版 · 9.9元",category:"少女可爱风",tags:["阿Sue","千禧Y2K","角色素材"],count:"100张",type:"premium",price:"9.9元",cover:"assets/pack-sue100-cover.jpg",previews:["assets/pack-sue100-overview1.jpg","assets/pack-sue100-overview2.jpg"],zipUrl:"",intro:"阿Sue千禧风角色素材100张。分类明细：发型发色20张、装扮全身20张、大头照表情15张、动作姿势15张、服装单品10张、朋友角色10张、道具小物10张。预览为全部素材总览拼图（带水印，点开可放大看），付款确认后由Renne人工发送ZIP压缩包。",zipName:"阿Sue角色素材包100张版_9.9元.zip（不公开·管理员取包）",zipSize:"4.4MB",zipStatus:"已备好·人工发送",sort:1},
  {id:"sue-all",name:"阿Sue角色素材包全部339张版 · 15元",category:"少女可爱风",tags:["阿Sue","千禧Y2K","全套339张"],count:"339张",type:"premium",price:"15元",cover:"assets/pack-sueall-cover.jpg",previews:["assets/pack-sueall-overview1.jpg","assets/pack-sueall-overview2.jpg"],zipUrl:"",intro:"阿Sue角色素材全部339张（基础包39+进阶包100+扩展包200）。分类明细：发型发色49张、装扮/角色全身68张、大头照表情41张、动作姿势39张、服装单品/道具46张、朋友角色26张、全景场景40张、游戏页面30张。预览为全部素材总览拼图（带水印，点开可放大看），付款确认后由Renne人工发送ZIP压缩包。",zipName:"阿Sue角色素材包全部339张版_15元.zip（不公开·管理员取包）",zipSize:"42MB",zipStatus:"已备好·人工发送",sort:2},
- {id:"barbie-free",name:"芭比角色素材包106张 · 免费",category:"少女可爱风",tags:["芭比","粉色","PNG透明素材"],count:"106张PNG",type:"free",price:"免费",cover:"assets/pack-barbie-cover.jpg",previews:["assets/pack-barbie-overview1.jpg","assets/pack-barbie-overview2.jpg"],zipUrl:"downloads/barbie-pack.zip",intro:"芭比粉色角色/小物PNG透明素材106张，免费下载ZIP（约33MB）。预览为全部106张总览拼图（带水印，点开可放大）。",zipName:"barbie-pack.zip（芭比角色素材包106张·免费）",zipSize:"33MB",zipStatus:"已上架·可直接下载",sort:3},
+ {id:"barbie-free",name:"芭比角色素材包106张 · 免费",category:"少女可爱风",tags:["芭比","粉色","PNG透明素材"],count:"106张PNG",type:"free",price:"免费",cover:"assets/pack-barbie-cover.jpg",previews:["assets/pack-barbie-overview1.jpg","assets/pack-barbie-overview2.jpg"],zipUrl:"",zipParts:[{label:"⬇ 下载第1包（53张 · 约20MB）",url:"downloads/barbie-pack-1.zip",name:"barbie-pack-1.zip（芭比角色素材包第1包·53张·免费）",size:"20MB"},{label:"⬇ 下载第2包（53张 · 约12MB）",url:"downloads/barbie-pack-2.zip",name:"barbie-pack-2.zip（芭比角色素材包第2包·53张·免费）",size:"12MB"}],intro:"芭比粉色角色/小物PNG透明素材106张，免费下载，分2包：第1包53张（约20MB）、第2包53张（约12MB），两包都要下载才是全部106张。预览为全部106张总览拼图（带水印，点开可放大）。",zipName:"barbie-pack-1.zip（第1包·53张·免费）＋barbie-pack-2.zip（第2包·53张·免费）",zipSize:"20MB＋12MB",zipStatus:"已上架·可直接下载",sort:3},
  {id:"tutu-free",name:"大耳朵图图角色素材包40张+音乐 · 免费",category:"少女可爱风",tags:["大耳朵图图","卡通角色","含音乐"],count:"40张图片+1首音乐",type:"free",price:"免费",cover:"assets/pack-tutu-cover.jpg",previews:["assets/pack-tutu-overview1.jpg"],zipUrl:"downloads/tutu-pack.zip",intro:"大耳朵图图角色图片素材40张+音乐1首，免费下载ZIP（约13MB）。预览为全部40张总览拼图（带水印，点开可放大）。",zipName:"tutu-pack.zip（大耳朵图图角色素材包40张+音乐·免费）",zipSize:"13MB",zipStatus:"已上架·可直接下载",sort:4}
 ];
-var PACK_KEY="renne-packs-v5-free-barbie-tutu";
+var PACK_KEY="renne-packs-v6-barbie-2parts";
 function loadPacks(){try{var raw=localStorage.getItem(PACK_KEY);if(raw){var a=JSON.parse(raw);if(Array.isArray(a))return a;}}catch(e){}return JSON.parse(JSON.stringify(DEFAULT_PACKS));}
 var PACKS=loadPacks(); var packFilter="全部";
 function savePacks(){try{localStorage.setItem(PACK_KEY,JSON.stringify(PACKS));}catch(e){}}
@@ -1685,12 +1685,18 @@ function renderPacks(){
  renderPackAdmin();
 }
 window.__v2RenderPacks=renderPacks;
+function packZipParts(p){
+ if(p&&Array.isArray(p.zipParts)&&p.zipParts.length)return p.zipParts.filter(function(x){return x&&x.url;});
+ if(p&&p.zipUrl)return [{label:"⬇ 直接下载ZIP",url:p.zipUrl}];
+ return [];
+}
 function packAction(p,btn){
  if(!p)return;
  if(p.type==="free"){
-   if(p.zipUrl){var a=document.createElement("a");a.href=p.zipUrl;a.download="";document.body.appendChild(a);a.click();a.remove();showToast("开始下载免费素材包 ♡");}
-   else showToast("这个免费包还没上架下载链接，先复制名称咨询 Renne 哦");
-   if(!p.zipUrl)copyText("你好 Renne，我想下载免费素材包《"+p.name+"》，请问下载链接在哪里？",btn,"咨询文案已复制 ♡ 粘贴发给 Renne 就好");
+   var parts=packZipParts(p);
+   if(parts.length>1){location.hash="#/pack/"+encodeURIComponent(p.id);showToast("这个包分"+parts.length+"包下载，点第1包、第2包两个按钮 ♡");return;}
+   if(parts.length===1){var a=document.createElement("a");a.href=parts[0].url;a.download="";document.body.appendChild(a);a.click();a.remove();showToast("开始下载免费素材包 ♡");}
+   else{showToast("这个免费包还没上架下载链接，先复制名称咨询 Renne 哦");copyText("你好 Renne，我想下载免费素材包《"+p.name+"》，请问下载链接在哪里？",btn,"咨询文案已复制 ♡ 粘贴发给 Renne 就好");}
  }else{
    copyText("你好 Renne，我想购买 PNG 素材包《"+p.name+"》（"+packPrice(p)+"），请问怎么付款？",btn,"购买咨询文案已复制 ♡ 粘贴发给 Renne 就好");
  }
@@ -1708,8 +1714,10 @@ function renderPackDetail(id){
  '<div style="margin-top:14px"><span class="tag">'+esc(p.category)+'</span>'+(p.tags||[]).map(function(t){return '<span class="tag">'+esc(t)+'</span>'}).join("")+'<div class="pack-meta">素材数量：'+esc(p.count||"待填")+'　状态：'+(p.type==="free"?"免费":"付费")+'</div><div class="pack-price">'+esc(packPrice(p))+'</div></div>'+
   '<h3>素材预览（全部总览 · 点开可放大）</h3><div class="preview-grid">'+previews.map(function(src){return '<img data-lightbox="'+esc(src)+'" src="'+esc(src)+'" alt="素材总览预览（带水印）" loading="lazy">'}).join("")+'</div>'+
  (p.type!=="free"?'<p style="color:var(--sub);font-size:13px;line-height:1.7">付费素材为带水印总览预览；购买并付款确认后，Renne 会人工发送下载链接。</p>':'')+
- '<button class="big-cta" id="packDetailAction" type="button">'+(p.type==="free"?"免费下载素材包":"购买这个素材包 ♡")+'</button>';
- document.getElementById("packDetailAction").addEventListener("click",function(){packAction(p,this);});
+ (p.type==="free"&&packZipParts(p).length>1
+   ? '<p style="text-align:center;color:var(--sub);font-size:13px;margin:18px 0 0">这个素材包分'+packZipParts(p).length+'包，两个都要下载才是全部哦 ♡</p>'+packZipParts(p).map(function(part){return '<a class="big-cta" style="text-decoration:none" href="'+esc(part.url)+'" download>'+esc(part.label)+'</a>';}).join("")
+   : '<button class="big-cta" id="packDetailAction" type="button">'+(p.type==="free"?"免费下载素材包":"购买这个素材包 ♡")+'</button>');
+ var detailBtn=document.getElementById("packDetailAction");if(detailBtn)detailBtn.addEventListener("click",function(){packAction(p,this);});
 }
 /* overview lightbox */
 function openLightbox(src){var lb=document.getElementById("lightbox"),im=document.getElementById("lightboxImg");im.src=src;im.classList.remove("zoomed");lb.classList.add("on");lb.scrollTop=0;document.body.style.overflow="hidden";}
@@ -1771,7 +1779,7 @@ function zipCard(p){return '<div class="zip-card" data-zip-id="'+esc(p.id)+'"><b
 +'<div><label>状态</label><input data-zf="zipStatus" value="'+esc(p.zipStatus||"已备好")+'"></div>'
 +'<div><label>ZIP文件名</label><input data-zf="zipName" value="'+esc(p.zipName||"")+'"></div>'
 +'<div><label>ZIP大小</label><input data-zf="zipSize" value="'+esc(p.zipSize||"")+'"></div>'
-+'</div><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">'+(p.type==="free"&&p.zipUrl?'<a class="btn primary" href="'+esc(p.zipUrl)+'" download>⬇ 直接下载ZIP</a>':'<button class="btn primary" type="button" data-zip-get="'+esc(p.id)+'">🔐 管理员取包（复制取包信息）</button><span style="font-size:12px;color:var(--sub);line-height:2">付费包不放公开链接，防客户白嫖；点按钮复制后发满满取ZIP发送</span>')+'</div></div>';}
++'</div><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">'+(p.type==="free"&&packZipParts(p).length?packZipParts(p).map(function(part){return '<a class="btn primary" href="'+esc(part.url)+'" download>'+esc(part.label)+'</a>';}).join(""):'<button class="btn primary" type="button" data-zip-get="'+esc(p.id)+'">🔐 管理员取包（复制取包信息）</button><span style="font-size:12px;color:var(--sub);line-height:2">付费包不放公开链接，防客户白嫖；点按钮复制后发满满取ZIP发送</span>')+'</div></div>';}
 function renderZips(){var box=document.getElementById("zipList");if(!box)return;var free=sortedPacks().filter(function(p){return p.type==="free"}),prem=sortedPacks().filter(function(p){return p.type!=="free"});
 box.innerHTML='<div class="zip-sec"><h3>🎁 免费区（'+free.length+'个）</h3>'+(free.map(zipCard).join("")||'<div class="empty-box">暂无免费压缩包</div>')+'</div><div class="zip-sec"><h3>💎 付费区（'+prem.length+'个）</h3>'+(prem.map(zipCard).join("")||'<div class="empty-box">暂无付费压缩包</div>')+'</div>';}
 function collectZips(){document.querySelectorAll("[data-zip-id]").forEach(function(card){var p=PACKS.filter(function(x){return x.id===card.dataset.zipId})[0];if(!p)return;card.querySelectorAll("[data-zf]").forEach(function(inp){p[inp.dataset.zf]=inp.value.trim();});});}
