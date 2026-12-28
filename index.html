@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
-<meta name="renne-version" content="202612281106" />
+<meta name="renne-version" content="202612281112" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <link rel="icon" href="data:," />
@@ -1036,7 +1036,7 @@ body{background:radial-gradient(circle at 12% 0,#ffe3ef 0 180px,transparent 181p
   </footer>
 </div>
 
-<section class="page" data-page="adminzips" id="adminZipsPage"><div class="sec"><h2>🗂 压缩包（管理员）</h2><p style="color:var(--sub);line-height:1.7">管理员模式下，点「直接保存到本地」就能把免费和付费压缩包原文件存到手机文件。</p><div id="zipList"></div></div></section><!-- renne visitor records: admin only, right after admin zips --><section class="admin-pack visitor-admin" id="visitorAdmin" aria-label="访客记录"><h2 style="font-size:28px;margin:0 0 10px">👀 访客记录</h2><p style="color:var(--sub);line-height:1.7">仅管理员可见，普通访客看不到这里。第一次查看需输入访客读取密钥（保存在本机浏览器，不写在代码里）。</p><p><button type="button" class="small-btn" id="visitorRefresh">🔄 刷新访客记录</button> <button type="button" class="small-btn" id="visitorTokenBtn">🔑 输入/更换读取密钥</button></p><div id="visitorList">点「刷新访客记录」加载最近 100 条。</div></section>
+<section class="page" data-page="adminzips" id="adminZipsPage"><div class="sec"><h2>🗂 压缩包（管理员）</h2><p style="color:var(--sub);line-height:1.7">管理员模式下，点「直接保存到本地」就能把免费和付费压缩包原文件存到手机文件。</p><div id="zipList"></div></div></section><!-- renne visitor records: admin only, right after admin zips --><section class="admin-pack visitor-admin" id="visitorAdmin" aria-label="访客记录"><h2 style="font-size:28px;margin:0 0 10px">👀 访客记录</h2><p style="color:var(--sub);line-height:1.7">仅管理员可见，普通访客看不到这里。把访客读取密钥粘贴到下方输入框，点「保存密钥」即可（保存在本机浏览器，不写在代码里）。</p><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0"><input type="password" id="visitorTokenInput" placeholder="粘贴访客读取密钥" autocomplete="off" style="width:auto;flex:1 1 200px;margin:0"><button type="button" class="small-btn" id="visitorTokenSave">🔑 保存密钥</button></div><p id="visitorTokenState" style="color:var(--sub);font-size:13.5px;line-height:1.6;margin:4px 0 10px"></p><p><button type="button" class="small-btn" id="visitorRefresh">🔄 刷新访客记录</button></p><div id="visitorList">点「刷新访客记录」加载最近 100 条。</div></section>
 <nav class="bottom-nav" aria-label="主导航"><a data-route="works" href="#/works">🎬 成片</a><a data-route="price" href="#/price">💰 价格</a><a data-route="custom" href="#/custom">♡ 定制</a><a data-route="shop" href="#/shop">🛍 素材包</a></nav>
 <div class="modal-back" id="modalBack" role="dialog" aria-modal="true" aria-label="作品详情">
   <div class="modal" id="modal"></div>
@@ -2490,22 +2490,12 @@ document.getElementById("wechatCopy").addEventListener("click",function(){
       fetch(SB+"/rest/v1/renne_visitors",{method:"POST",headers:Object.assign({"Prefer":"return=minimal"},HEAD),body:JSON.stringify({device_id:vid,page:location.hash||location.pathname,user_agent:navigator.userAgent,referrer:document.referrer||"",screen:screen.width+"x"+screen.height,language:navigator.language||""})}).catch(function(){});
     }
   }catch(e){}
-  var loaded=false;
-  function loadVisitors(){
-    var box=document.getElementById("visitorList");
-    if(!box||!document.body.classList.contains("admin-on"))return;
-    var token=localStorage.getItem("renne-visitor-token");
-    if(!token){
-      token=prompt("请输入访客读取密钥");
-      if(!token){box.textContent="未输入密钥，点刷新可重新输入。";return;}
-      token=token.trim();localStorage.setItem("renne-visitor-token",token);
-    }
-    box.textContent="加载中…";
+  var loaded=false; function visitorTokenInputEl(){return document.getElementById("visitorTokenInput");} function updateVisitorTokenState(keepValue){var input=visitorTokenInputEl(),state=document.getElementById("visitorTokenState"),has=!!localStorage.getItem("renne-visitor-token"); if(input){if(!keepValue)input.value=""; input.placeholder=has?"已保存密钥（粘贴新密钥可更换）":"粘贴访客读取密钥";} if(state)state.textContent=has?"已保存密钥，可直接点「刷新访客记录」；要更换就在上方输入框粘贴新密钥，再点「保存密钥」。":"尚未保存密钥：把密钥粘贴到上方输入框，点「保存密钥」。";} function focusVisitorTokenInput(){var input=visitorTokenInputEl(); if(input){input.focus(); if(input.scrollIntoView)input.scrollIntoView({block:"center"});}} function loadVisitors(){ var box=document.getElementById("visitorList"); if(!box||!document.body.classList.contains("admin-on"))return; updateVisitorTokenState(true); var token=localStorage.getItem("renne-visitor-token"); if(!token){box.textContent="请先在上方输入框粘贴访客读取密钥，再点「保存密钥」。"; focusVisitorTokenInput(); return;} box.textContent="加载中…";
     fetch(SB+"/rest/v1/rpc/get_renne_visitors",{method:"POST",headers:HEAD,body:JSON.stringify({p_token:token})})
       .then(function(r){return r.json();})
       .then(function(rows){
         loaded=true;
-        if(!Array.isArray(rows)||!rows.length){box.textContent="无记录 / 密钥不对（可点「输入/更换读取密钥」重输）。";return;}
+        if(!Array.isArray(rows)||!rows.length){loaded=false;box.textContent="密钥不对或无记录：请检查上方输入框里的密钥，重新粘贴后点「保存密钥」。";return;}
         box.innerHTML=rows.map(function(r){
           var t=r.visited_at?new Date(r.visited_at).toLocaleString():"";
           return '<div style="padding:8px 0;border-bottom:1px solid #eee;word-break:break-all"><b>'+esc(t)+'</b> · '+esc(r.device_id)+' · '+esc(r.page||"")+'<br><small>'+esc(r.screen||"")+' · '+esc(r.language||"")+(r.referrer?' · 来源 '+esc(r.referrer):"")+'<br>'+esc(r.user_agent||"")+'</small></div>';
@@ -2515,13 +2505,8 @@ document.getElementById("wechatCopy").addEventListener("click",function(){
   }
   var rb=document.getElementById("visitorRefresh");
   if(rb)rb.addEventListener("click",loadVisitors);
-  var tb=document.getElementById("visitorTokenBtn");
-  if(tb)tb.addEventListener("click",function(){
-    var token=prompt("请输入访客读取密钥");
-    if(token){localStorage.setItem("renne-visitor-token",token.trim());loaded=false;loadVisitors();}
-  });
-  function maybeAuto(){
-    if(document.body.classList.contains("admin-on")&&!loaded&&localStorage.getItem("renne-visitor-token"))loadVisitors();
+  var sb=document.getElementById("visitorTokenSave"); function saveVisitorToken(){var input=visitorTokenInputEl(),box=document.getElementById("visitorList"); var token=input?input.value.trim():""; if(!token){if(box)box.textContent="请先在上方输入框粘贴访客读取密钥，再点「保存密钥」。"; focusVisitorTokenInput(); return;} localStorage.setItem("renne-visitor-token",token); loaded=false; updateVisitorTokenState(); loadVisitors();} if(sb)sb.addEventListener("click",saveVisitorToken); var ti=visitorTokenInputEl(); if(ti)ti.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();saveVisitorToken();}}); updateVisitorTokenState(); function maybeAuto(){
+    if(document.body.classList.contains("admin-on")){updateVisitorTokenState(true);if(!loaded&&localStorage.getItem("renne-visitor-token"))loadVisitors();}
   }
   try{new MutationObserver(maybeAuto).observe(document.body,{attributes:true,attributeFilter:["class"]});}catch(e){}
   maybeAuto();})();</script></body></html>
