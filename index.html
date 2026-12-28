@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
-<meta name="renne-version" content="202612281112" />
+<meta name="renne-version" content="202612281120" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <link rel="icon" href="data:," />
@@ -1752,7 +1752,7 @@ function openPw(){
 function closePw(){ pwBack.classList.remove("open"); }
 function enterAdmin(){
   isAdmin = true;
-  document.body.classList.add("admin-on");
+  try{localStorage.setItem("renne-owner-device","1");}catch(e){} document.body.classList.add("admin-on");
   document.getElementById("adminBar").classList.add("show");
   document.getElementById("adminBar").classList.remove("open");
   document.getElementById("adminToggle").textContent="🛠 编辑 ▾";
@@ -2483,29 +2483,26 @@ document.getElementById("wechatCopy").addEventListener("click",function(){
 
   }catch(e){}
   try{
-    if(!sessionStorage.getItem("renne-visitor-sent")){
+    if(!localStorage.getItem("renne-owner-device")&&!localStorage.getItem("renne-visitor-token")&&!sessionStorage.getItem("renne-visitor-sent")){
       sessionStorage.setItem("renne-visitor-sent","1");
       var vid=localStorage.getItem("renne-visitor-id");
       if(!vid){vid="V-"+Math.random().toString(36).slice(2,8).toUpperCase();localStorage.setItem("renne-visitor-id",vid);}
       fetch(SB+"/rest/v1/renne_visitors",{method:"POST",headers:Object.assign({"Prefer":"return=minimal"},HEAD),body:JSON.stringify({device_id:vid,page:location.hash||location.pathname,user_agent:navigator.userAgent,referrer:document.referrer||"",screen:screen.width+"x"+screen.height,language:navigator.language||""})}).catch(function(){});
     }
   }catch(e){}
-  var loaded=false; function visitorTokenInputEl(){return document.getElementById("visitorTokenInput");} function updateVisitorTokenState(keepValue){var input=visitorTokenInputEl(),state=document.getElementById("visitorTokenState"),has=!!localStorage.getItem("renne-visitor-token"); if(input){if(!keepValue)input.value=""; input.placeholder=has?"已保存密钥（粘贴新密钥可更换）":"粘贴访客读取密钥";} if(state)state.textContent=has?"已保存密钥，可直接点「刷新访客记录」；要更换就在上方输入框粘贴新密钥，再点「保存密钥」。":"尚未保存密钥：把密钥粘贴到上方输入框，点「保存密钥」。";} function focusVisitorTokenInput(){var input=visitorTokenInputEl(); if(input){input.focus(); if(input.scrollIntoView)input.scrollIntoView({block:"center"});}} function loadVisitors(){ var box=document.getElementById("visitorList"); if(!box||!document.body.classList.contains("admin-on"))return; updateVisitorTokenState(true); var token=localStorage.getItem("renne-visitor-token"); if(!token){box.textContent="请先在上方输入框粘贴访客读取密钥，再点「保存密钥」。"; focusVisitorTokenInput(); return;} box.textContent="加载中…";
+  function visitorPad2(n){return (n<10?"0":"")+n;} function visitorTimeText(v){var d=v?new Date(v):null; if(!d||isNaN(d.getTime()))return "时间未知"; return (d.getMonth()+1)+"月"+d.getDate()+"日 "+visitorPad2(d.getHours())+":"+visitorPad2(d.getMinutes());} function visitorDeviceText(ua){ua=String(ua||""); if(/iPhone/i.test(ua))return "iPhone"; if(/iPad/i.test(ua))return "iPad"; if(/Android/i.test(ua))return "Android手机"; if(/Windows/i.test(ua))return "Windows电脑"; if(/Macintosh|Mac OS X/i.test(ua))return "Mac电脑"; return "其他设备";} function visitorBrowserText(ua){ua=String(ua||""); if(/MicroMessenger/i.test(ua))return "微信"; if(/aweme|douyin|Bytedance|TikTok|musical_ly/i.test(ua))return "抖音"; if(/MQQBrowser|QQBrowser|V1_AND_SQ_|QQ\//i.test(ua))return "QQ"; if(/Edg\//i.test(ua))return "Edge"; if(/Chrome|CriOS/i.test(ua))return "Chrome"; if(/Safari/i.test(ua))return "Safari"; return "其他";} function visitorPageText(p){p=String(p||""); if(/premium/i.test(p))return "付费素材包"; if(p==="#/shop")return "素材小商店首页"; if(/shop|pack/i.test(p))return "素材小商店"; if(!p||p==="/"||p==="#/works"||p==="#works"||/\/renne-mg-v2\/?$/.test(p))return "首页"; return p;} function visitorSourceText(ref){ref=String(ref||"").trim(); if(!ref)return "来源：直接打开"; var host=""; try{host=new URL(ref).hostname;}catch(e){host=ref.replace(/^https?:\/\//i,"").split("/")[0];} if(/weixin|wechat/i.test(host))return "来源：从微信打开"; return "来源："+(host||ref);} var loaded=false; function visitorTokenInputEl(){return document.getElementById("visitorTokenInput");} function updateVisitorTokenState(keepValue){var input=visitorTokenInputEl(),state=document.getElementById("visitorTokenState"),has=!!localStorage.getItem("renne-visitor-token"); if(input){if(!keepValue)input.value=""; input.placeholder=has?"已保存密钥（粘贴新密钥可更换）":"粘贴访客读取密钥";} if(state)state.textContent=has?"已保存密钥，可直接点「刷新访客记录」；要更换就在上方输入框粘贴新密钥，再点「保存密钥」。":"尚未保存密钥：把密钥粘贴到上方输入框，点「保存密钥」。";} function focusVisitorTokenInput(){var input=visitorTokenInputEl(); if(input){input.focus(); if(input.scrollIntoView)input.scrollIntoView({block:"center"});}} function loadVisitors(){ var box=document.getElementById("visitorList"); if(!box||!document.body.classList.contains("admin-on"))return; updateVisitorTokenState(true); var token=localStorage.getItem("renne-visitor-token"); if(!token){box.textContent="请先在上方输入框粘贴访客读取密钥，再点「保存密钥」。"; focusVisitorTokenInput(); return;} box.textContent="加载中…";
     fetch(SB+"/rest/v1/rpc/get_renne_visitors",{method:"POST",headers:HEAD,body:JSON.stringify({p_token:token})})
       .then(function(r){return r.json();})
       .then(function(rows){
         loaded=true;
         if(!Array.isArray(rows)||!rows.length){loaded=false;box.textContent="密钥不对或无记录：请检查上方输入框里的密钥，重新粘贴后点「保存密钥」。";return;}
-        box.innerHTML=rows.map(function(r){
-          var t=r.visited_at?new Date(r.visited_at).toLocaleString():"";
-          return '<div style="padding:8px 0;border-bottom:1px solid #eee;word-break:break-all"><b>'+esc(t)+'</b> · '+esc(r.device_id)+' · '+esc(r.page||"")+'<br><small>'+esc(r.screen||"")+' · '+esc(r.language||"")+(r.referrer?' · 来源 '+esc(r.referrer):"")+'<br>'+esc(r.user_agent||"")+'</small></div>';
-        }).join("");
+        var myVisitorId=localStorage.getItem("renne-visitor-id"); rows=rows.filter(function(r){return !myVisitorId||!r||r.device_id!==myVisitorId;}); if(!rows.length){box.textContent="暂无其他访客记录（本机记录已过滤）。";return;} var seen={},unique=0; rows.forEach(function(r){var id=r&&r.device_id; if(id&&!seen[id]){seen[id]=1;unique++;}}); box.innerHTML='<p style="font-weight:800;margin:8px 0">最近100条 · 共'+unique+'个不同访客</p>'+rows.map(function(r){return '<div style="padding:10px 12px;margin:8px 0;border:1.5px solid #f3c6d8;border-radius:12px;background:#fff7fa;line-height:1.7;word-break:break-word"><div>🕐 <b>'+esc(visitorTimeText(r.visited_at))+'</b></div><div>👤 访客 '+esc(r.device_id||"未知")+'</div><div>📱 '+esc(visitorDeviceText(r.user_agent))+' · '+esc(visitorBrowserText(r.user_agent))+'浏览器</div><div>📄 打开了：'+esc(visitorPageText(r.page))+'</div><div style="color:var(--sub);font-size:13px">'+esc(visitorSourceText(r.referrer))+'</div></div>';}).join("");
       })
       .catch(function(){box.textContent="加载失败，请点刷新重试。";});
   }
   var rb=document.getElementById("visitorRefresh");
   if(rb)rb.addEventListener("click",loadVisitors);
-  var sb=document.getElementById("visitorTokenSave"); function saveVisitorToken(){var input=visitorTokenInputEl(),box=document.getElementById("visitorList"); var token=input?input.value.trim():""; if(!token){if(box)box.textContent="请先在上方输入框粘贴访客读取密钥，再点「保存密钥」。"; focusVisitorTokenInput(); return;} localStorage.setItem("renne-visitor-token",token); loaded=false; updateVisitorTokenState(); loadVisitors();} if(sb)sb.addEventListener("click",saveVisitorToken); var ti=visitorTokenInputEl(); if(ti)ti.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();saveVisitorToken();}}); updateVisitorTokenState(); function maybeAuto(){
+  var sb=document.getElementById("visitorTokenSave"); function saveVisitorToken(){var input=visitorTokenInputEl(),box=document.getElementById("visitorList"); var token=input?input.value.trim():""; if(!token){if(box)box.textContent="请先在上方输入框粘贴访客读取密钥，再点「保存密钥」。"; focusVisitorTokenInput(); return;} localStorage.setItem("renne-visitor-token",token); try{localStorage.setItem("renne-owner-device","1");}catch(e){} loaded=false; updateVisitorTokenState(); loadVisitors();} if(sb)sb.addEventListener("click",saveVisitorToken); var ti=visitorTokenInputEl(); if(ti)ti.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();saveVisitorToken();}}); updateVisitorTokenState(); function maybeAuto(){
     if(document.body.classList.contains("admin-on")){updateVisitorTokenState(true);if(!loaded&&localStorage.getItem("renne-visitor-token"))loadVisitors();}
   }
   try{new MutationObserver(maybeAuto).observe(document.body,{attributes:true,attributeFilter:["class"]});}catch(e){}
