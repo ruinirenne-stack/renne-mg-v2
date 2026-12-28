@@ -5,7 +5,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
-<meta name="renne-version" content="202612281052" />
+<meta name="renne-version" content="202612281106" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <link rel="icon" href="data:," />
@@ -567,7 +567,7 @@ body{padding-bottom:0}
 .lightbox img.zoomed{width:220%;max-width:none;cursor:zoom-out}
 .lightbox-tip{position:sticky;top:0;z-index:2;text-align:center;color:#fff;font-weight:800;font-size:14px;padding:8px;background:rgba(214,51,132,.85);border-radius:999px;margin-bottom:10px}
 .admin-pack{display:none;margin-top:18px;background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:var(--shadow-sm);padding:16px}
-body.admin-on .admin-pack{display:block}
+body.admin-on .admin-pack{display:block} .visitor-admin{display:none;width:min(1120px,calc(100% - 24px));margin:18px auto 96px} body.admin-on .visitor-admin{display:block} .visitor-admin h2{font-size:28px;line-height:1.25;margin:0 0 10px} .visitor-admin .small-btn{font-size:15px;padding:9px 16px;margin:2px 4px 2px 0}
 .admin-pack input,.admin-pack select,.admin-pack textarea{width:100%;border:2px solid var(--ink);border-radius:10px;padding:9px 11px;font:inherit;margin:4px 0 10px;background:#fff}
 .admin-pack label{font-size:13px;font-weight:800;color:var(--sub)}
 .form-grid{display:grid;grid-template-columns:1fr;gap:0 14px}@media(min-width:720px){.form-grid{grid-template-columns:1fr 1fr}}
@@ -1036,7 +1036,7 @@ body{background:radial-gradient(circle at 12% 0,#ffe3ef 0 180px,transparent 181p
   </footer>
 </div>
 
-<section class="page" data-page="adminzips" id="adminZipsPage"><div class="sec"><h2>🗂 压缩包（管理员）</h2><p style="color:var(--sub);line-height:1.7">管理员模式下，点「直接保存到本地」就能把免费和付费压缩包原文件存到手机文件。</p><div id="zipList"></div></div></section>
+<section class="page" data-page="adminzips" id="adminZipsPage"><div class="sec"><h2>🗂 压缩包（管理员）</h2><p style="color:var(--sub);line-height:1.7">管理员模式下，点「直接保存到本地」就能把免费和付费压缩包原文件存到手机文件。</p><div id="zipList"></div></div></section><!-- renne visitor records: admin only, right after admin zips --><section class="admin-pack visitor-admin" id="visitorAdmin" aria-label="访客记录"><h2 style="font-size:28px;margin:0 0 10px">👀 访客记录</h2><p style="color:var(--sub);line-height:1.7">仅管理员可见，普通访客看不到这里。第一次查看需输入访客读取密钥（保存在本机浏览器，不写在代码里）。</p><p><button type="button" class="small-btn" id="visitorRefresh">🔄 刷新访客记录</button> <button type="button" class="small-btn" id="visitorTokenBtn">🔑 输入/更换读取密钥</button></p><div id="visitorList">点「刷新访客记录」加载最近 100 条。</div></section>
 <nav class="bottom-nav" aria-label="主导航"><a data-route="works" href="#/works">🎬 成片</a><a data-route="price" href="#/price">💰 价格</a><a data-route="custom" href="#/custom">♡ 定制</a><a data-route="shop" href="#/shop">🛍 素材包</a></nav>
 <div class="modal-back" id="modalBack" role="dialog" aria-modal="true" aria-label="作品详情">
   <div class="modal" id="modal"></div>
@@ -2472,15 +2472,6 @@ document.getElementById("wechatCopy").addEventListener("click",function(){
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(id).then(done).catch(fallback);}else fallback();
 });
 </script>
-</body>
-</html>
-<!-- renne visitor records: admin only -->
-<div class="admin-pack" id="visitorAdmin">
-  <h3>👀 访客记录（仅管理员可见）</h3>
-  <p>普通访客看不到这里。第一次查看需输入访客读取密钥（保存在本机浏览器）。</p>
-  <p><button type="button" id="visitorRefresh">🔄 刷新访客记录</button> <button type="button" id="visitorTokenBtn">🔑 输入/更换读取密钥</button></p>
-  <div id="visitorList">点「刷新访客记录」加载最近 100 条。</div>
-</div>
 <script>
 (function(){
   var SB="https://jxchpqzmzllzcdoqfjyx.supabase.co";
@@ -2488,8 +2479,8 @@ document.getElementById("wechatCopy").addEventListener("click",function(){
   var HEAD={"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"};
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
   try{
-    var pa=document.getElementById("packAdmin"),va=document.getElementById("visitorAdmin");
-    if(pa&&va&&pa.parentNode)pa.parentNode.insertBefore(va,pa.nextSibling);
+
+
   }catch(e){}
   try{
     if(!sessionStorage.getItem("renne-visitor-sent")){
@@ -2533,6 +2524,4 @@ document.getElementById("wechatCopy").addEventListener("click",function(){
     if(document.body.classList.contains("admin-on")&&!loaded&&localStorage.getItem("renne-visitor-token"))loadVisitors();
   }
   try{new MutationObserver(maybeAuto).observe(document.body,{attributes:true,attributeFilter:["class"]});}catch(e){}
-  maybeAuto();
-})();
-</script>
+  maybeAuto();})();</script></body></html>
